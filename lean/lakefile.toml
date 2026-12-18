@@ -1,0 +1,13 @@
+name = "CapSet4aRecord"
+version = "0.1.0"
+defaultTargets = ["CapSet4aRecord", "VerifyAxioms"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "CapSet4aRecord"
+
+[[lean_lib]]
+name = "VerifyAxioms"

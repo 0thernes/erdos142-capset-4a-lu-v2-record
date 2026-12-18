@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this verification artifact, please cite ZeHua Lu (arXiv:2611.30110v2) and this refinement."
+title: "Refined Lower Bound C_4a > 2.2304314751* for the Ternary Cap Set Constant via Tighter Quotient Exponent, Degree-80 Convex Tangents, and Exact Balanced Layouts"
+authors:
+  - family-names: Donahue
+    given-names: Alexander Stephen
+    orcid: "https://orcid.org/0009-0006-8168-9648"
+    affiliation: "Independent Researcher, Spokane, WA, USA"
+    email: "0_0@0thernes.art"
+date-released: 2026-12-18
+license: Apache-2.0
+repository-code: "https://github.com/0thernes/erdos142-capset-4a-lu-v2-record"
