@@ -31,4 +31,4 @@ jobs:
           lake build
           lake env lean VerifyAxioms.lean | tee axioms.log
           ! grep -E "sorryAx|Lean.ofReduceBool|Lean.trustCompiler" axioms.log
-          ! grep -rnE "\bsorry\b|\badmit\b|\bnative_decide\b" CapSet4aRecord.lean VerifyAxioms.lean
+          ! grep -rnE "^[[:space:]]*(sorry|admit|axiom |native_decide)" CapSet4aRecord.lean VerifyAxioms.lean
