@@ -2,19 +2,12 @@
 SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648)
 
-Zero-Mathlib Lean 4.36.0 Algebraic & Rational-Margin Certification for
-Ternary Cap Set Lower Bound C_4a > 2.2304314751* (refining ZeHua Lu, arXiv:2611.30110v2).
-
-Verification boundary (honest scope):
-- Machine-checked inside the Lean 4.36.0 kernel (0 sorry, 0 native_decide, Init only):
-  1. Exact balanced-layout hole-count identity W(j, B) and sum invariant across all 8 mix lengths.
-  2. Strict dominance over prior records (d3lefts #1122: 2.23043147368; Lu v2: 2.230431461;
-     merged [Tir2026-4a]: 2.2297163408) and over d3lefts packet gain G.
-  3. Strict quotient exponent admissibility gamma = 200712935147 / 2^38 < log_3(2.2304314751)
-     via certified 10^18-scaled rational log bounds.
-  4. Strict positivity of final rate-inequality margin L_lo + G_cert - 36 * ln_hi(z) > 0.
-- Modular dependency: Theorem 1.1 of ZeHua Lu (arXiv:2611.30110v2) + full exact Python
-  integer verifier `verify_4a_record.py --full --controls` (1,108,665 exact histograms).
+Integer comparisons for the trial base 2.2304314751 in a ternary cap-set rate test.
+Lean checks eight layouts, a hole-count identity, comparisons with fixed
+numerical inputs, two scaled inequalities and a range for the tilt numerator.
+Real logarithms and bounds on the rate and packet gain are external inputs.
+See check_inputs.py, verify_4a_record.py --full --controls and paper/Margins.pdf.
+The construction relies on ZeHua Lu, arXiv:2611.30110v2.
 -/
 
 namespace CapSet4aRecord
@@ -35,7 +28,7 @@ def Z_LU_V2_DEN : Nat := 1000000000
 def Z_TIR_NUM : Nat := 22297163408
 def Z_TIR_DEN : Nat := 10000000000
 
--- Exact 10^18-scaled certified lower/upper rational bounds (verified by verify_4a_record.py --full)
+-- Scaled inputs at 10^18. See check_inputs.py and the full packet replay.
 def G_CERT_NUM : Nat := 1691898533916425
 def G_D3LEFTS_NUM : Nat := 1691875711468436
 def L_LO_NUM : Nat := 28877330022092722317
@@ -65,7 +58,7 @@ theorem all_eight_layouts_valid :
     layoutPairs.all (fun p => validLayout p.1 p.2) = true := by
   decide
 
-/-- General algebraic identity: for every positive m, h < B,
+/-- General algebraic identity: for every natural m and 1 ≤ h < B,
     sum of products omitting one block in a (B-h, h)-split of (m, m+1) equals
     m^(B-h-1) * (m+1)^(h-1) * ((B-h)*(m+1) + h*m). -/
 theorem balanced_hole_count_identity (B h m : Nat) (h1 : 1 ≤ h) (h2 : h < B) :
@@ -87,27 +80,27 @@ theorem balanced_hole_count_identity (B h m : Nat) (h1 : 1 ≤ h) (h2 : h < B) :
     ac_rfl
   rw [t1, t2, ← Nat.mul_add]
 
-/-- Strict dominance over d3lefts PR #1122 (2.23043147368*). -/
+/-- Rational comparison with d3lefts PR #1122 (2.23043147368*). -/
 theorem beats_d3lefts_pr1122 :
     Z_TARGET_NUM * Z_D3LEFTS_DEN > Z_D3LEFTS_NUM * Z_TARGET_DEN := by
   decide
 
-/-- Strict dominance over ZeHua Lu arXiv:2611.30110v2 (2.230431461). -/
+/-- Rational comparison with ZeHua Lu arXiv:2611.30110v2 (2.230431461). -/
 theorem beats_lu_arxiv_v2 :
     Z_TARGET_NUM * Z_LU_V2_DEN > Z_LU_V2_NUM * Z_TARGET_DEN := by
   decide
 
-/-- Strict dominance over merged teorth/optimizationproblems [Tir2026-4a] (2.2297163408*). -/
+/-- Rational comparison with merged teorth/optimizationproblems [Tir2026-4a] (2.2297163408*). -/
 theorem beats_merged_tir2026 :
     Z_TARGET_NUM * Z_TIR_DEN > Z_TIR_NUM * Z_TARGET_DEN := by
   decide
 
-/-- Strict packet-gain dominance over d3lefts (0.001691898533916425 > 0.001691875711468436). -/
+/-- Packet input comparison with d3lefts (0.001691898533916425 > 0.001691875711468436). -/
 theorem packet_gain_beats_d3lefts :
     G_CERT_NUM > G_D3LEFTS_NUM := by
   decide
 
-/-- Strict admissibility of quotient exponent gamma = 200712935147 / 2^38 < log_3(2.2304314751). -/
+/-- Integer test for the quotient exponent, given external logarithm enclosures. -/
 theorem gamma_strictly_below_log3_z :
     LNZ_LO_NUM * THETA_DEN > THETA_NUM * LN3_HI_NUM := by
   decide
@@ -118,7 +111,7 @@ theorem final_rate_margin_positive :
     L_LO_NUM + G_CERT_NUM > 36 * LNZ_HI_NUM := by
   decide
 
-/-- Strict improvement of Markov tilt t = 10471/10000 > 1 and positivity of 1/t < 1. -/
+/-- The tilt numerator lies strictly between 10000 and 20000. -/
 theorem markov_tilt_valid : 10000 < 10471 ∧ 10471 < 20000 := by
   decide
 

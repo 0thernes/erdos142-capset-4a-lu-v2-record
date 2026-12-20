@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 """
-Exact zero-float integer/Fraction verification for C_4a > 2.2304314751* (Ternary Cap Set Constant 4a).
+Finite rate test at the trial base 2.2304314751 for ternary cap sets.
 
-Refines ZeHua Lu's Theorem 1.1 (arXiv:2611.30110v2, C_4a > 2.230431461) and surpasses
-d3lefts PR #1122 (2.23043147368*) and merged [Tir2026-4a] (2.2297163408*) via four
-exact, assumption-preserving refinements inside Lu's framework:
+This calculation depends on the construction in ZeHua Lu (arXiv:2611.30110v2).
+It checks numerical conditions, not the applicability of all substitutions.
+Floating-point summaries are for display. See paper/Margins.pdf.
   1. Tighter certified exponent gamma = 200712935147 / 2^38 < log_3(2.2304314751)
      (Lu used 200710806717 / 2^38; quotient.tex requires only gamma < log_3 z).
-  2. Optimal Markov tilt t = 10471/10000 at packet width W = 205 (Lu used 1047/1000).
-  3. Degree-80 convex tangent family P_80(y) = sum_{j=0}^{79} y^j/(j+1) on the
+  2. Selected Markov tilt t = 10471/10000 at packet width W = 205 (Lu used 1047/1000).
+  3. Degree-79 convex tangent family P_80(y) = sum_{j=0}^{79} y^j/(j+1) on the
      denominator-1000 grid y in [0, 715/1000] (every anchor verified h - y*g > 0).
   4. Exact balanced-hole layout counts W(j, B) for all 8 mix lengths
      (57,2319), (85,2313), (107,2310), (141,2307), (182,2305), (250,2303), (639,2301), (4528,2300)
-     plus optimal positive mix widths j for the 23 extra mixed pairs.
+     plus locally selected positive mix widths j for the 23 extra mixed pairs.
 
 Usage:
-  python3 verify_4a_record.py                  # Fast check (~1s): full tables/shapes/tags/rates using certified G
+  python3 verify_4a_record.py                  # Fast check (~1s): tables/shapes/tags/rates using supplied G
   python3 verify_4a_record.py --full           # Full check (~48s): recomputes all 1,108,665 exact packet histograms
   python3 verify_4a_record.py --controls       # Fast check + 4 adversarial negative controls
   python3 verify_4a_record.py --full --controls
@@ -37,6 +37,10 @@ if not __debug__:
     raise RuntimeError("Python assertions (-O disabled) are required for exact verification.")
 
 getcontext().prec = 60
+
+# The original arithmetic has many assertion-based invariants. Never skip them.
+if not __debug__:
+    raise RuntimeError("Do not use optimized Python: certificate assertions are required")
 
 ROOT = Path(__file__).resolve().parent
 TABLES_PATH = ROOT / "tables.json"
@@ -404,7 +408,7 @@ def verify_rates(z_target, G_cert, theta_override=None, expected_sha=TABLES_SHA2
                 base_c["double-high"] += 1
         assert sum(base_c.values()) > 0
 
-    # Same 23 extra edges as Lu v2, with individually optimal positive mix widths j (assembly.tex loss <= 2 for all j >= 1)
+    # Same 23 extra edges as Lu v2, with locally optimized positive mix widths j (assembly.tex loss <= 2 for all j >= 1)
     extra_base = [
         (71, 4, 8, 61, 278), (99, 4, 10, 12, 488), (139, 6, 9, 17, 271), (21, 3, 85, 88, 278),
         (163, 4, 19, 67, 494), (277, 3, 31, 34, 278), (70, 4, 95, 138, 278), (116, 7, 14, 30, 874),
@@ -606,23 +610,27 @@ def verify_rates(z_target, G_cert, theta_override=None, expected_sha=TABLES_SHA2
 
 def run_controls(G_cert):
     print("[controls] Running 4 adversarial negative controls...")
-    # Control 1: Unreachable z = 2.2304314752 MUST yield negative margin
+    # Control 1: Next trial z = 2.2304314752 MUST yield negative margin
     _, m_fail, _ = verify_rates(F("2.2304314752"), G_cert)
     assert m_fail < 0, f"Control 1 failed: z=2.2304314752 gave margin {float(m_fail)}"
-    print(f"  [PASS] Control 1: unreachable z=2.2304314752 rejected (margin={float(m_fail):+.3e})")
+    print(f"  [PASS] Control 1: this certificate fails for z=2.2304314752 rejected (margin={float(m_fail):+.3e})")
 
     # Control 2: Invalid theta >= log_3(z) MUST raise ValueError
     try:
         verify_rates(TARGET_Z, G_cert, theta_override=F(2007129351470, 274877906944))
         raise AssertionError("Control 2 failed: invalid theta accepted")
-    except ValueError:
+    except ValueError as exc:
+        if str(exc) != "theta >= log_3(z_target) violates quotient.tex hypothesis":
+            raise
         print("  [PASS] Control 2: invalid gamma >= log_3(z) rejected")
 
     # Control 3: Tampered tables.json hash MUST raise ValueError
     try:
         verify_rates(TARGET_Z, G_cert, expected_sha="0" * 64)
         raise AssertionError("Control 3 failed: tampered SHA-256 accepted")
-    except ValueError:
+    except ValueError as exc:
+        if str(exc) != "tables.json SHA-256 mismatch":
+            raise
         print("  [PASS] Control 3: tampered tables.json SHA-256 rejected")
 
     # Control 4: Invalid balanced-layout parameter B=1 MUST raise ValueError
@@ -630,7 +638,9 @@ def run_controls(G_cert):
     try:
         verify_rates(TARGET_Z, G_cert, jB_override=bad_jB)
         raise AssertionError("Control 4 failed: invalid layout B=1 accepted")
-    except ValueError:
+    except ValueError as exc:
+        if str(exc) != "invalid balanced layout (j=57, B=1)":
+            raise
         print("  [PASS] Control 4: invalid balanced-layout parameter B=1 rejected")
 
 
@@ -644,14 +654,17 @@ def main():
         G_val, n_hist = compute_exact_packet_G()
     else:
         G_val = CERTIFIED_G
-        n_hist = 1108665
+        n_hist = None
         print(f"[fast] Using certified G = {CERTIFIED_G_NUM}/10^18 (pass --full to recompute all 1,108,665 histograms)")
 
     L_val, margin, _ = verify_rates(TARGET_Z, G_val)
     assert margin > 0, f"Margin non-positive: {float(margin)}"
-    print(f"[PASS] C_4a > {TARGET_Z_STR} CERTIFIED (exact zero-float rational arithmetic)")
+    print(f"[PASS] Positive rate test at z={TARGET_Z_STR} for the stated construction")
+    print(f"       floor(10^18 L) = {L_val * 10**18 // 1}")
+    print(f"       floor(10^18 margin) = {margin * 10**18 // 1}")
+    print("       Decimal values below are for display only.")
     print(f"       L_val  = {float(L_val):.18f}")
-    print(f"       G_val  = {float(G_val):.18f} (histograms={n_hist})")
+    print(f"       G_val  = {float(G_val):.18f} (histograms recomputed={n_hist if n_hist is not None else 0})")
     print(f"       margin = {float(margin):+.12e} > 0")
     print(f"       beats d3lefts #1122 (2.23043147368) by +{float(TARGET_Z - F('2.23043147368')):.11f}")
     print(f"       beats Lu v2 (2.230431461)           by +{float(TARGET_Z - F('2.230431461')):.11f}")

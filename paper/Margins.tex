@@ -1,0 +1,117 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{proposition}{Proposition}
+\title{Auditing the integer margins in a ternary cap-set rate test}
+\author{Alexander Stephen Donahue\\
+\small Independent Researcher, Spokane, Washington\\
+\small\href{https://orcid.org/0009-0006-8168-9648}{ORCID 0009-0006-8168-9648}}
+\date{20 December 2026 \quad Verification note 1.0 \quad Unrefereed}
+\begin{document}
+\maketitle
+\begin{abstract}
+For the trial base $z=2.2304314751$ we give a rational certificate for
+two inequalities used in a refinement of a ternary cap-set construction.
+We identify the inputs checked by a Python verifier and the exact integer
+statements verified by Lean. In particular the lower rate margin after
+outward rounding is $104428010\cdot 10^{-18}$. The application
+to cap sets depends on the analytic and combinatorial construction.
+\end{abstract}
+\noindent\textbf{MSC 2020.} 11B75, 05D05, 68V15.
+\section{Introduction}
+A cap in $\mathbb F_3^n$ has no three distinct collinear points.
+Its extremal growth is a different question from the asymptotics of
+progression-free subsets of integer intervals.
+This note checks the numerical interface to the construction in
+Lu~\cite{lu}. In particular, a comparison of integer literals does not
+establish that a changed set of parameters satisfies every hypothesis
+of that construction.
+
+\section{Preliminaries}
+Let $S=10^{18}$, $z=22304314751/10^{10}$ and
+$\gamma=p/q=200712935147/274877906944$.
+All logarithms are natural. The finite calculation uses the supplied
+table, eight balanced layouts and a packet enumeration of width 205.
+Let $L$ and $G$ denote quantities for which one has lower bounds
+$L\ge L_0/S$ and $G\ge G_0/S$ with
+\[
+ L_0=28877330022092722317,\qquad G_0=1691898533916425.
+\]
+These lower bounds are explicit hypotheses in the mathematical implication
+below. The verifier recomputes a rational lower rate estimate and compares
+its floor to $L_0$. Its full mode also checks the packet bound by
+enumeration. Fast mode takes $G_0$ as input.
+
+\section{Proof of the numerical implication}
+\begin{proposition}
+Under the stated lower bounds, $\gamma<\log_3 z$ and
+$L+G-36\log z\ge104428010/S>0$.
+\end{proposition}
+\begin{proof}
+For $1<x\le3$ put $u=(x-1)/(x+1)$ and
+$P=2\sum_{i=0}^{74}u^{2i+1}/(2i+1)$.
+The power series for the inverse hyperbolic tangent gives
+\[
+ P\le\log x\le P+\frac{2u^{151}}{151(1-u^2)}.
+\]
+All omitted terms are positive, and replacing their denominators by
+151 gives the displayed geometric bound.
+For both arguments the two endpoints have the same floor after
+multiplication by $S$. Substitution into the finite sum gives
+\[
+\begin{array}{rcrcl}
+802195053347839186 &\le& S\log z &<&802195053347839187,\\
+1098612288668109691 &\le&S\log 3 &<&1098612288668109692.
+\end{array}
+\]
+Write $a,b$ for the lower and upper integers in the first row and $c$
+for the upper integer in the second. Exact multiplication yields
+\begin{align*}
+ aq-pc&=177944911815306562860>0,\\
+ L_0+G_0-36b&=104428010>0.
+\end{align*}
+Since $q>0$ and $\log 3>0$, the first inequality implies
+$p/q<\log z/\log 3$. The second gives the claimed rate margin.
+\end{proof}
+
+\section{Lean 4 verification and computational scope}
+With Lean 4.36.0, \texttt{check\_lean.py} builds the source in a new
+directory. It checks the complete dependency reports for the nine
+named declarations. The balanced hole-count identity uses propositional
+extensionality and quotient soundness. The other eight reports list
+no axioms. The two margin declarations check strict inequalities on
+natural numbers. They do not define the real logarithm.
+
+The program \texttt{check\_inputs.py} evaluates the logarithm enclosures
+above with rational arithmetic, obtains the lower rate estimate from the
+Python verifier and generates ten equalities against the actual Lean
+definitions. It also tests rejection after increasing $L_0$ by one.
+The two programs share inputs. The comparison detects inconsistent
+constants and cannot independently validate the mathematical derivation
+of the supplied table or the rate formulas.
+
+\section{Reproduction and falsification}
+Run these commands from the project root with Python 3.12 and the
+pinned Lean toolchain available to elan.
+\begin{verbatim}
+python3 -I -B verify_4a_record.py --full --controls
+python3 -I -B check_lean.py
+python3 -I -B check_inputs.py
+\end{verbatim}
+The full calculation should cover $1{,}108{,}665$ histograms.
+A nonpositive margin for the next trial $2.2304314752$ rejects that
+trial for the specified calculation. It is not an upper bound for caps.
+The construction-level deduction and the independent applicability of
+the refinements remain subject to review. This AI-assisted verification
+note makes no claim of priority or of a complete Lean proof of the
+growth constant.
+
+\begin{thebibliography}{9}
+\bibitem{lu} Z. Lu, \emph{A Constructive Lower Bound for the Growth
+Constant of Ternary Cap Sets}, 2026,
+\href{https://arxiv.org/abs/2611.30110v2}{arXiv:2611.30110v2}.
+\bibitem{sources} A. S. Donahue, \emph{Ternary cap-set rate calculation},
+\href{https://github.com/0thernes/erdos142-capset-4a-lu-v2-record/tree/a20b61c283e2d6ea4ece61b7f72f9f00ebe46764}{original source revision a20b61c}.
+\end{thebibliography}
+\end{document}

@@ -1,54 +1,47 @@
-# Ternary Cap Set Growth Constant: Certified Lower Bound `C_4a > 2.2304314751*`
+# Ternary cap sets at the trial base 2.2304314751
 
 **Author:** Alexander Stephen Donahue ([ORCID 0009-0006-8168-9648](https://orcid.org/0009-0006-8168-9648), Independent Researcher, Spokane, WA, USA)
-**Upstream Mathematical Foundation:** ZeHua Lu, *A Constructive Lower Bound for the Growth Constant of Ternary Cap Sets: Two-Color Recursion and Closed-Walk Synchronization*, [arXiv:2611.30110v2](https://arxiv.org/abs/2611.30110) (Theorem 1.1).
 
-## Result Summary
+[Verification note](paper/Margins.pdf) · [LaTeX](paper/Margins.tex) · [Integer comparisons in Lean](lean/CapSet4aRecord.lean) · [Finite calculation](verify_4a_record.py) · [License](LICENSE)
 
-Within ZeHua Lu's exact two-color recursion and closed-walk synchronization framework (`arXiv:2611.30110v2`, preserving the verbatim `tables.json` SHA-256 `d16da24a2cca4162cc6371b3d47009007a584d21e3bf7f8b7e1f9d9999afee8f`, stationary law `(a, b, p, u, v, r)`, packet width `W = 205`, `187` stars / `400` edges / `23` extra mixed pairs, and all `1,108,665` packet histograms), four assumption-preserving exact refinements sharpen the certified lower bound on the ternary cap-set constant `C_4a`:
+**What is checked.** The rate test has a positive lower margin of at least $104428010/10^{18}$ after rounding the logarithms outwards. The trial parameters refine a construction of [ZeHua Lu, arXiv:2611.30110v2](https://arxiv.org/abs/2611.30110v2). Application to the growth constant of caps in $\mathbb F_3^n$ requires the construction and the validity of the parameter substitutions in it. This unrefereed study leaves that implication open to independent review. The asymptotic formula for progression-free subsets of integer intervals in [Erdős problem 142](https://www.erdosproblems.com/142) remains open.
 
-| Bound | Source | Value | Gain vs. Prior |
-|---|---|---:|---:|
-| Merged `teorth/optimizationproblems` `[Tir2026-4a]` | N. Tiruviluamala (Dec 16, 2026) | `> 2.2297163408*` | baseline |
-| Published preprint `[L2026]` (`arXiv:2611.30110v2`) | ZeHua Lu (2026) | `> 2.230431461` | `+7.15e-4` |
-| Open `teorth/optimizationproblems` PR `#1122` | `@d3lefts` (Dec 17, 2026) | `> 2.23043147368*` | `+1.27e-8` |
-| **This repository (exact zero-float + Lean 4.36.0 core)** | **A. S. Donahue (`0thernes`, Dec 18, 2026)** | **`> 2.2304314751*`** | **`+1.42e-9`** |
+## Reproduce the result
 
-*(Asterisk `*` follows the `teorth/optimizationproblems` convention for unrefereed / computer-verified refinements subject to independent review.)*
+Use Python 3.12 with its standard library, and Lean 4.36.0 through elan. Start in this directory. The Lean library has no Mathlib dependency.
 
-## Four Assumption-Preserving Refinements
+~~~sh
+python3 -I -B verify_4a_record.py --full --controls
+python3 -I -B check_lean.py
+python3 -I -B check_inputs.py
+~~~
 
-1. **Tighter quotient exponent $\gamma < \log_3 z$:** `quotient.tex` in `arXiv:2611.30110v2` requires only $\gamma < \log_3 z$. Lu used $\gamma = 200710806717 / 2^{38}$; raising this to the odd-numerator dyadic rational $\gamma = 200712935147 / 2^{38}$ strictly satisfies $\gamma < \log_3(2.2304314751)$ and increases the exact packet return `G` by `+2.1e-8`.
-2. **Sharper Markov tilt `t` at `W = 205`:** Updating `t = 1047/1000` to `t = 10471/10000` (consistently in `discounts()`, `exponent()`, and the exact tail penalty `16 * W * exactlog(10000, 10471)`).
-3. **Degree-80 convex tangent family:** Replacing the 12-point degree-40 tangent table in `compression.py` with the degree-80 convex Taylor polynomial $P_{80}(y) = \sum_{j=0}^{79} y^j/(j+1)$ evaluated across the denominator-1000 grid $y \in [0, 715/1000]$ (every anchor verified $h - yg > 0$, $g \ge 0$). Recomputing all `1,108,665` packet histograms in exact integer arithmetic yields:
-   - **`G_exact = 0.001691898533916425`** (vs. `d3lefts #1122` `0.001691875711468436` and Lu v2 `0.00169184863569279`).
-4. **Exact balanced-hole layouts & optimal extra mix widths:** Using the exact balanced hole-count ratio $W(j, B) / j^{B-1}$ on the 8 mix lengths `(57, 2319), (85, 2313), (107, 2310), (141, 2307), (182, 2305), (250, 2303), (639, 2301), (4528, 2300)` (also used in `d3lefts #1122`) together with individually optimized positive mix widths `j` on the 23 `extra` mixed pairs (all satisfying `assembly.tex` loss $\le 2$ for every $j \ge 1$).
+The first command verifies the table digest and recomputes the packet bound. Omitting <code>--full</code> substitutes the lower estimate for $G$ and performs **zero** histogram evaluations. The verifier refuses optimized Python because optimization disables its assertions. Decimal root guesses are bounded by exact rational comparisons. Floating-point summaries are for display. On systems with GNU coreutils, run <code>sha256sum -c CHECKSUMS.sha256</code> on a clean checkout. Use <code>tectonic paper/Margins.tex</code> to re-typeset the note.
 
-Exact verified margin at `z = 2.2304314751`:
-- `L_val  = 28.877330022092721151`
-- `G_val  = 0.001691898533916425`
-- `margin = L_val + G_val + 36 * log(1 / z) = +1.044280281301e-10 > 0`
-- Negative control `z = 2.2304314752` yields negative margin and is rejected.
+| Check | Expected observation | What would invalidate the check |
+|---|---|---|
+| Full packet computation | 1,108,665 histograms and $G\ge1691898533916425/10^{18}$ | A different count, invalid table digest or smaller return |
+| Rate calculation | $\lfloor 10^{18}L_{\rm calc}\rfloor=28877330022092722317$ | Nonpositive margin or disagreement with the compiled input |
+| Lean source replay | Nine named axiom reports in a fresh build | Missing declarations, extra dependencies, warnings or an unsuccessful Lean process |
+| [Comparison of inputs](check_inputs.py) | Ten definitional values match the rational calculation | A discrepancy of even one unit on the integer grid |
+| Controls | The next trial fails for these parameters. A wrong exponent, digest or layout fails for its specified reason. | Acceptance of a control or rejection for an unrelated reason |
 
-## Honest Verification Boundaries
+## Scope of the mathematics
 
-- **Zero-Mathlib Lean 4.36.0 (`lean/CapSet4aRecord.lean`, `lean/VerifyAxioms.lean`):** Machine-checks (zero `sorry`, zero `native_decide`, standard kernel axioms only) the general balanced-layout hole-count identity, validity of all 8 `(j, B)` layouts, strict rational dominance over prior records, strict quotient-exponent admissibility $\gamma < \log_3 z$, and positivity of the final $10^{18}$-scaled rational rate margin `L_lo + G_cert > 36 * ln_hi(z)`.
-- **Pure-Python zero-float exact verifier (`verify_4a_record.py`):** Verifies the SHA-256 of verbatim `tables.json`, all Lu v2 layer/cycle/shape/R-meets/L-overlap combinatorial invariants, exact rational rate bounds, 4 adversarial negative controls (`--controls`), and full 1,108,665-histogram exact integer recomputation of `G` (`--full`, ~48s).
-- **Modular dependence:** The analytic reduction from `(L, G, \gamma)` to `C_4a > z` is Theorem 1.1 of ZeHua Lu (`arXiv:2611.30110v2`), which is not re-proved from first principles in Lean here.
+The [nine Lean declarations](lean/VerifyAxioms.lean) cover layout validity, a general hole-count identity, four rational comparisons, the scaled exponent and rate inequalities, and the two integer comparisons for the selected tilt. The identity uses propositional extensionality and quotient soundness. The other eight declarations report no axioms.
 
-## Reproduction
+The [clean replay](check_lean.py) tests the complete list of dependencies and rejection of a missing declaration. The [input comparison](check_inputs.py) uses a rational power series with a geometric tail for the two logarithms. It generates and compiles ten equalities against the source definitions, then changes one value by one and checks the diagnostic. It shares the rate calculation with the finite verifier. Lean alone does not derive the packet bound, the logarithm inequalities or the full construction.
 
-```bash
-# 1. Fast exact verification + 4 adversarial negative controls (~1s)
-python3 verify_4a_record.py --controls
+The [original table](tables.json) has SHA-256
+<code>d16da24a2cca4162cc6371b3d47009007a584d21e3bf7f8b7e1f9d9999afee8f</code>.
+Its decomposition uses 187 stars, 400 edges and 23 mixed pairs. The trial has packet width 205, quotient exponent $200712935147/2^{38}$ and tilt $10471/10000$. The polynomial $\sum_{j=0}^{79}y^j/(j+1)$ has 80 terms and degree **79**. The calculation uses its tangents on the denominator-1000 grid through 0.715. The mixed widths are selected by a local search. No claim of global optimality is made.
 
-# 2. Full exact 1,108,665-histogram recomputation + negative controls (~48s)
-python3 verify_4a_record.py --full --controls
+## Interpreting the comparisons
 
-# 3. Zero-Mathlib Lean 4.36.0 kernel verification (~3s)
-cd lean && lake build && lake env lean VerifyAxioms.lean
-```
+| Reference value | Trial base minus that value |
+|---|---:|
+| Tiruviluamala, 2.2297163408 | 0.0007151343 |
+| [Lu v2](https://arxiv.org/abs/2611.30110v2), 2.230431461 | 0.0000000141 |
+| [d3lefts, proposal 1122](https://github.com/teorth/optimizationproblems/pull/1122), 2.23043147368 | 0.00000000142 |
 
-## AI-Assistance Disclosure
-
-Prepared with AI assistance (Antigravity / Gemini) under human direction, mathematical auditing, and live exact local and CI verification by Alexander Stephen Donahue.
+These are comparisons with fixed numerical inputs. They establish no priority or current ranking. The failure at 2.2304314752 gives no upper bound for cap sets. Cite [Lu's construction](https://arxiv.org/abs/2611.30110v2) together with the exact revision of this study. The project was prepared with AI assistance under human direction. See the [citation metadata](CITATION.cff).

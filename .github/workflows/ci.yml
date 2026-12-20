@@ -1,4 +1,4 @@
-name: Verify CapSet4aRecord (Lean 4.36.0 + Full Exact 1.1M-Histogram Replay)
+name: Cap-set rate test and Lean comparisons
 
 on:
   push:
@@ -6,29 +6,38 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-
-      - name: Run full 1,108,665-histogram exact zero-float verification + negative controls
-        run: python3 verify_4a_record.py --full --controls
-
-      - name: Install elan & Lean 4.36.0
+      - name: Check source and paper digests
+        run: sha256sum --strict -c CHECKSUMS.sha256
+      - name: Enumerate 1,108,665 histograms and run the four negative controls
+        run: python3 -I -B verify_4a_record.py --full --controls
+      - name: Install Lean 4.36.0
         run: |
-          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.36.0
-          echo "$HOME/.elan/bin" >> $GITHUB_PATH
-
-      - name: Build zero-Mathlib Lean 4.36.0 certification & audit axioms
+          curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain leanprover/lean4:v4.36.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build and recheck the library
         working-directory: lean
         run: |
           lake build
-          lake env lean VerifyAxioms.lean | tee axioms.log
-          ! grep -E "sorryAx|Lean.ofReduceBool|Lean.trustCompiler" axioms.log
-          ! grep -rnE "^[[:space:]]*(sorry|admit|axiom |native_decide)" CapSet4aRecord.lean VerifyAxioms.lean
+          lake env leanchecker --fresh CapSet4aRecord
+      - name: Rebuild from source and audit all nine declarations
+        run: python3 -I -B check_lean.py
+      - name: Compare compiled inputs and test one-unit corruption
+        run: python3 -I -B check_inputs.py
