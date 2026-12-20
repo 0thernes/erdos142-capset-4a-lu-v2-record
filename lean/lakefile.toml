@@ -1,5 +1,5 @@
 name = "CapSet4aRecord"
-version = "0.1.0"
+version = "1.1.0"
 defaultTargets = ["CapSet4aRecord", "VerifyAxioms", "StatementChecks"]
 
 [leanOptions]

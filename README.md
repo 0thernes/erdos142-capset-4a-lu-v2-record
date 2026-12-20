@@ -8,15 +8,19 @@
 
 ## Reproduce the result
 
+Verification package **1.1.0** includes the revised note (1.1), the table, the Python verifiers, the complete Lean project and the workflow. Earlier tags are retained for reproducibility. This edition supersedes the broad certification wording of v1.0.0. The numerical test and construction-level assumptions are described above.
+
+
 Use Python 3.12 with its standard library, and Lean 4.36.0 through elan. Start in this directory. The Lean library has no Mathlib dependency.
 
 ~~~sh
+python3 -I -B check_release.py
 python3 -I -B verify_4a_record.py --full --controls
 python3 -I -B check_lean.py
 python3 -I -B check_inputs.py
 ~~~
 
-The first command verifies the table digest and recomputes the packet bound. Omitting <code>--full</code> substitutes the lower estimate for $G$ and performs **zero** histogram evaluations. The verifier refuses optimized Python because optimization disables its assertions. Decimal root guesses are bounded by exact rational comparisons. Floating-point summaries are for display. On systems with GNU coreutils, run <code>sha256sum -c CHECKSUMS.sha256</code> on a clean checkout. Use <code>tectonic paper/Margins.tex</code> to re-typeset the note.
+The first command verifies all 20 listed file hashes and checks the agreement of the package versions. The inventory controls reject omissions, duplicates, unexpected paths and conflicting versions. A checksum file distributed with the data supports consistency checks. For provenance, compare with the exact GitHub release commit. The second command verifies the table digest and recomputes the packet bound. Omitting <code>--full</code> substitutes the lower estimate for $G$ and performs **zero** histogram evaluations. The verifier refuses optimized Python because optimization disables its assertions. Decimal root guesses are bounded by exact rational comparisons. Floating-point summaries are for display. On systems with GNU coreutils, run <code>sha256sum -c CHECKSUMS.sha256</code> on a clean checkout. Use <code>tectonic paper/Margins.tex</code> to re-typeset the note.
 
 | Check | Expected observation | What would invalidate the check |
 |---|---|---|
