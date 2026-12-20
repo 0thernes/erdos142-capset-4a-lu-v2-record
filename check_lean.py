@@ -1,4 +1,4 @@
-"""Rebuild the nine cap-set comparisons from source using only Lean 4.36.0."""
+"""Rebuild the twelve cap-set comparisons from source using only Lean 4.36.0."""
 from pathlib import Path
 import argparse
 import os
@@ -18,6 +18,9 @@ TARGETS = (
     "gamma_strictly_below_log3_z",
     "final_rate_margin_positive",
     "markov_tilt_valid",
+    "target_log_grid",
+    "three_log_grid",
+    "both_integer_slacks",
 )
 
 
@@ -56,6 +59,36 @@ def controls():
     print("PASS six malformed report controls")
 
 
+def statement_controls(work, env, lean, driver):
+    """Show that matching axiom reports alone would accept these changes."""
+    baseline = (work / (MODULE + ".lean")).read_text(encoding="utf8")
+    contracts = (work / "StatementChecks.lean").read_text(encoding="utf8")
+    mutations = [
+        ("L_LO_NUM + G_CERT_NUM > 36 * LNZ_HI_NUM := by\n  decide",
+         "True := by\n  trivial", "final_rate_margin_positive", "type mismatch"),
+        ("< high * d * v)", "≤ high * d * v)", "gridTest", "rfl"),
+    ]
+    for number, (old, new, name, diagnostic) in enumerate(mutations):
+        if baseline.count(old) != 1:
+            raise ValueError("Update the mutation for " + name)
+        changed = f"Changed{number}"
+        (work / f"{changed}.lean").write_text(baseline.replace(old, new), encoding="utf8")
+        subprocess.run([*lean, "-o", changed + ".olean", changed + ".lean"],
+                       check=True, cwd=work, env=env)
+        def with_import(text):
+            return text.replace("import " + MODULE + "\n", "import " + changed + "\n", 1)
+        (work / "Reports.lean").write_text(with_import(driver), encoding="utf8")
+        check_reports(subprocess.check_output([*lean, "Reports.lean"], cwd=work,
+                                              env=env, encoding="utf8"))
+        (work / "Reject.lean").write_text(with_import(contracts), encoding="utf8")
+        result = subprocess.run([*lean, "Reject.lean"], cwd=work, env=env,
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf8")
+        if (not result.returncode or name not in result.stdout
+                or diagnostic not in result.stdout.lower()):
+            raise RuntimeError(f"Expected a statement mismatch for {name}\n" + result.stdout)
+        print(f"PASS {name} corruption preserves all axiom reports but fails its statement test")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--lean", default="lean", help="Lean 4.36.0 executable")
@@ -68,18 +101,18 @@ def main():
     if not re.search(r"version 4\.36\.0[ ,]", version):
         raise RuntimeError(version)
     print(version.strip(), flush=True)
-    for src in (folder / (MODULE + ".lean"), folder / "VerifyAxioms.lean"):
+    for src in (folder / (MODULE + ".lean"), folder / "VerifyAxioms.lean", folder / "StatementChecks.lean"):
         if re.search(r"(?m)^[ \t]*(sorry|admit|axiom|native_decide)\b", src.read_text(encoding="utf8")):
             raise ValueError(f"Forbidden command in {src.name}")
     driver = (folder / "VerifyAxioms.lean").read_text(encoding="utf8")
     lines = [line.strip() for line in driver.splitlines() if line.strip()]
     expected = [f"import {MODULE}"] + [f"#print axioms {MODULE}.{n}" for n in TARGETS]
     if lines != expected:
-        raise ValueError("VerifyAxioms.lean must query the nine named targets in order")
+        raise ValueError("VerifyAxioms.lean must query the twelve named targets in order")
     # Keep the toolchain pin in the temporary directory for elan. No old oleans are copied.
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         work = Path(tmp)
-        for name in (MODULE + ".lean", "VerifyAxioms.lean", "lean-toolchain"):
+        for name in (MODULE + ".lean", "VerifyAxioms.lean", "StatementChecks.lean", "lean-toolchain"):
             (work / name).write_bytes((folder / name).read_bytes())
         env = dict(os.environ, LEAN_PATH=str(work), LEAN_NUM_THREADS="1")
         lean = [args.lean, "-j1", "-DwarningAsError=true"]
@@ -89,6 +122,8 @@ def main():
                                       cwd=work, env=env, encoding="utf8")
         check_reports(out)
         print(out, end="")
+        subprocess.run([*lean, "StatementChecks.lean"], check=True, cwd=work, env=env)
+        statement_controls(work, env, lean, driver)
         # Exercise the real error path as well as the output parser.
         bad = "MissingComparison"
         (work / "Negative.lean").write_text(f"import {MODULE}\n#print axioms {MODULE}.{bad}\n",
@@ -97,7 +132,7 @@ def main():
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf8")
         if proc.returncode == 0 or bad not in proc.stdout or "unknown" not in proc.stdout.lower():
             raise RuntimeError("Expected a missing declaration diagnostic\n" + proc.stdout)
-    print("PASS nine declaration reports and a rejected missing declaration")
+    print("PASS twelve declaration reports and a rejected missing declaration")
 
 
 if __name__ == "__main__":

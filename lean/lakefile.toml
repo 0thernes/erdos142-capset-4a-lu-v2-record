@@ -1,6 +1,6 @@
 name = "CapSet4aRecord"
 version = "0.1.0"
-defaultTargets = ["CapSet4aRecord", "VerifyAxioms"]
+defaultTargets = ["CapSet4aRecord", "VerifyAxioms", "StatementChecks"]
 
 [leanOptions]
 autoImplicit = false
@@ -11,3 +11,6 @@ name = "CapSet4aRecord"
 
 [[lean_lib]]
 name = "VerifyAxioms"
+
+[[lean_lib]]
+name = "StatementChecks"

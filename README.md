@@ -22,19 +22,27 @@ The first command verifies the table digest and recomputes the packet bound. Omi
 |---|---|---|
 | Full packet computation | 1,108,665 histograms and $G\ge1691898533916425/10^{18}$ | A different count, invalid table digest or smaller return |
 | Rate calculation | $\lfloor 10^{18}L_{\rm calc}\rfloor=28877330022092722317$ | Nonpositive margin or disagreement with the compiled input |
-| Lean source replay | Nine named axiom reports in a fresh build | Missing declarations, extra dependencies, warnings or an unsuccessful Lean process |
+| Lean source replay | Twelve named axiom reports in a fresh build | Missing declarations, extra dependencies, warnings or an unsuccessful Lean process |
 | [Comparison of inputs](check_inputs.py) | Ten definitional values match the rational calculation | A discrepancy of even one unit on the integer grid |
 | Controls | The next trial fails for these parameters. A wrong exponent, digest or layout fails for its specified reason. | Acceptance of a control or rejection for an unrelated reason |
 
 ## Scope of the mathematics
 
-The [nine Lean declarations](lean/VerifyAxioms.lean) cover layout validity, a general hole-count identity, four rational comparisons, the scaled exponent and rate inequalities, and the two integer comparisons for the selected tilt. The identity uses propositional extensionality and quotient soundness. The other eight declarations report no axioms.
+The [twelve Lean declarations](lean/VerifyAxioms.lean) cover layout validity, a general hole-count identity, four rational comparisons, the scaled exponent and rate inequalities, and the range of the tilt numerator, two finite series enclosures and the exact values of both slacks. The identity uses propositional extensionality and quotient soundness. The other eleven declarations report no axioms.
 
-The [clean replay](check_lean.py) tests the complete list of dependencies and rejection of a missing declaration. The [input comparison](check_inputs.py) uses a rational power series with a geometric tail for the two logarithms. It generates and compiles ten equalities against the source definitions, then changes one value by one and checks the diagnostic. It shares the rate calculation with the finite verifier. Lean alone does not derive the packet bound, the logarithm inequalities or the full construction.
+The [clean replay](check_lean.py) checks the dependencies and rejects a missing declaration. The [statement tests](lean/StatementChecks.lean) require the twelve named proofs to inhabit their intended types. Eight further examples check data and defining equations. Two controls replace the rate theorem by the proposition <code>True</code> and change the strict upper endpoint to a weak inequality, respectively. Both variants compile and preserve all twelve dependency reports. Both fail the statement checks.
+
+The [finite enclosure calculation](lean/CapSet4aRecord.lean) uses natural-number recurrences with a common denominator. It compares each partial sum and its rational tail bound against adjacent integers on the scaled grid. The paper derives the recurrence and justifies the real logarithm bounds. The two exact slacks are $177944911815306562860$ and $104428010$.
+
+The [input comparison](check_inputs.py) uses a rational power series with a geometric tail for the two logarithms. It generates and compiles ten equalities against the source definitions, then changes one value by one and checks the diagnostic. It shares the rate calculation with the finite verifier. The real series argument, packet enumeration and construction are outside this Lean development.
 
 The [original table](tables.json) has SHA-256
 <code>d16da24a2cca4162cc6371b3d47009007a584d21e3bf7f8b7e1f9d9999afee8f</code>.
 Its decomposition uses 187 stars, 400 edges and 23 mixed pairs. The trial has packet width 205, quotient exponent $200712935147/2^{38}$ and tilt $10471/10000$. The polynomial $\sum_{j=0}^{79}y^j/(j+1)$ has 80 terms and degree **79**. The calculation uses its tangents on the denominator-1000 grid through 0.715. The mixed widths are selected by a local search. No claim of global optimality is made.
+
+## Changes since the first verification note
+
+[Revision 1.0](https://github.com/0thernes/erdos142-capset-4a-lu-v2-record/tree/6bb961d8bb936b89e685528544dfaf999c15b36d) compared inputs and dependency reports. Replacing the rate theorem with <code>True</code> passed both of those checks in an isolated copy. Revision 1.1 adds the mathematical statement tests and the finite series calculation. The numerical claim and the table are unchanged.
 
 ## Interpreting the comparisons
 

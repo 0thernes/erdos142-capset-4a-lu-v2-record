@@ -9,3 +9,6 @@ import CapSet4aRecord
 #print axioms CapSet4aRecord.gamma_strictly_below_log3_z
 #print axioms CapSet4aRecord.final_rate_margin_positive
 #print axioms CapSet4aRecord.markov_tilt_valid
+#print axioms CapSet4aRecord.target_log_grid
+#print axioms CapSet4aRecord.three_log_grid
+#print axioms CapSet4aRecord.both_integer_slacks

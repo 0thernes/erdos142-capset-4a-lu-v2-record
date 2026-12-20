@@ -7,12 +7,12 @@
 \author{Alexander Stephen Donahue\\
 \small Independent Researcher, Spokane, Washington\\
 \small\href{https://orcid.org/0009-0006-8168-9648}{ORCID 0009-0006-8168-9648}}
-\date{20 December 2026 \quad Verification note 1.0 \quad Unrefereed}
+\date{20 December 2026 \quad Verification note 1.1 \quad Unrefereed}
 \begin{document}
 \maketitle
 \begin{abstract}
 For the trial base $z=2.2304314751$ we give a rational certificate for
-two inequalities used in a refinement of a ternary cap-set construction.
+two inequalities used in a proposed refinement of a ternary cap-set construction.
 We identify the inputs checked by a Python verifier and the exact integer
 statements verified by Lean. In particular the lower rate margin after
 outward rounding is $104428010\cdot 10^{-18}$. The application
@@ -32,7 +32,7 @@ of that construction.
 Let $S=10^{18}$, $z=22304314751/10^{10}$ and
 $\gamma=p/q=200712935147/274877906944$.
 All logarithms are natural. The finite calculation uses the supplied
-table, eight balanced layouts and a packet enumeration of width 205.
+table from the original calculation~\cite{sources}, eight balanced layouts and a packet enumeration of width 205.
 Let $L$ and $G$ denote quantities for which one has lower bounds
 $L\ge L_0/S$ and $G\ge G_0/S$ with
 \[
@@ -75,23 +75,47 @@ Since $q>0$ and $\log 3>0$, the first inequality implies
 $p/q<\log z/\log 3$. The second gives the claimed rate margin.
 \end{proof}
 
-\section{Lean 4 verification and computational scope}
-With Lean 4.36.0, \texttt{check\_lean.py} builds the source in a new
-directory. It checks the complete dependency reports for the nine
-named declarations. The balanced hole-count identity uses propositional
-extensionality and quotient soundness. The other eight reports list
-no axioms. The two margin declarations check strict inequalities on
-natural numbers. They do not define the real logarithm.
+\section{Finite verification in Lean 4}
+Here is a division-free way to check the two enclosures. Write $u=a/b$,
+where $0<a<b$. For $z$ take $(a,b)=(12304314751,32304314751)$ and
+for $3$ take $(a,b)=(1,2)$. Set $A_0=0$, $Q_0=1$ and
+\begin{align*}
+ Q_{k+1}&=(2k+1)Q_k,\qquad D_k=b^{2k}Q_k,\\
+ A_{k+1}&=b^2(2k+1)A_k+2a^{2k+1}bQ_k.
+\end{align*}
+Dividing the second recurrence by $D_{k+1}$ shows that the increment
+of $A_k/D_k$ is $2u^{2k+1}/(2k+1)$. Thus $P=A_{75}/D_{75}$. Put
+$T=2a^{151}b^2$ and $V=151b^{151}(b^2-a^2)$. The geometric remainder
+bound is $T/V$. For each proposed pair of adjacent grid endpoints
+$\ell,h$, the kernel checks positivity of the denominators and
+\[
+ \ell D_{75}\le S A_{75}, \qquad
+ S(A_{75}V+TD_{75}) < h D_{75}V.
+\]
+These are the two evaluations of \texttt{gridTest}. The third arithmetic
+theorem verifies both displayed slacks by addition. The series identity,
+the real logarithm argument and the interpretation of $L$ and $G$
+remain written steps.
 
-The program \texttt{check\_inputs.py} evaluates the logarithm enclosures
-above with rational arithmetic, obtains the lower rate estimate from the
-Python verifier and generates ten equalities against the actual Lean
-definitions. It also tests rejection after increasing $L_0$ by one.
-The two programs share inputs. The comparison detects inconsistent
-constants and cannot independently validate the mathematical derivation
-of the supplied table or the rate formulas.
+\section{Statement fidelity}
+With Lean 4.36.0, \texttt{check\_lean.py} builds in a new directory and
+checks twelve dependency reports. The balanced hole-count identity uses
+propositional extensionality and quotient soundness. The other eleven
+reports list no axioms. In \texttt{StatementChecks.lean} each named proof
+must inhabit a specified type. Other examples check the defining equations
+on arbitrary natural numbers. Two deliberate changes preserve the entire
+axiom list. One replaces the rate inequality by the proposition
+\texttt{True}. The other relaxes the strict upper endpoint to a weak
+inequality. The statement tests reject each change.
 
-\section{Reproduction and falsification}
+The program \texttt{check\_inputs.py} independently evaluates the two
+series enclosures using rational numbers and compares ten integers with
+the Lean definitions. The rate estimate is shared with the Python verifier.
+A one-unit increase of $L_0$ must be rejected. These checks detect
+inconsistency between implementations. They cannot establish that every
+combinatorial or analytic hypothesis of the construction holds.
+
+\section{Reproduction and interpretation}
 Run these commands from the project root with Python 3.12 and the
 pinned Lean toolchain available to elan.
 \begin{verbatim}
@@ -100,6 +124,34 @@ python3 -I -B check_lean.py
 python3 -I -B check_inputs.py
 \end{verbatim}
 The full calculation should cover $1{,}108{,}665$ histograms.
+The commands use different sources of evidence.
+\begin{center}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Quantity & Expected value\\
+\midrule
+Scaled floor of the computed rate estimate & $28877330022092722317$\\
+Scaled floor of the full calculated margin & $104428028$\\
+Lower margin after outward rounding, in grid units & $104428010$\\
+Lean reports without axioms & $11$ of $12$\\
+Expected proof types and defining equations & $12+8$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The last two margin values differ by 18 grid units. The full program keeps
+the computed rational packet bound and the intermediate rate estimates.
+The shorter comparison uses the supplied packet lower bound, a lower
+integer rate and an upper integer logarithm. Removing \texttt{--full}
+skips the enumeration and cannot substantiate the packet bound on its own.
+
+To check the compiled modules again, run the following in the \texttt{lean}
+directory. The two statement mutations are tested separately by
+\texttt{check\_lean.py} on temporary copies.
+\begin{verbatim}
+lake build
+lake env leanchecker --fresh CapSet4aRecord
+lake env leanchecker --fresh StatementChecks
+\end{verbatim}
 A nonpositive margin for the next trial $2.2304314752$ rejects that
 trial for the specified calculation. It is not an upper bound for caps.
 The construction-level deduction and the independent applicability of

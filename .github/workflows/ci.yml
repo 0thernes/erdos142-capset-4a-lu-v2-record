@@ -37,7 +37,8 @@ jobs:
         run: |
           lake build
           lake env leanchecker --fresh CapSet4aRecord
-      - name: Rebuild from source and audit all nine declarations
+          lake env leanchecker --fresh StatementChecks
+      - name: Rebuild from source and audit twelve declarations and their types
         run: python3 -I -B check_lean.py
       - name: Compare compiled inputs and test one-unit corruption
         run: python3 -I -B check_inputs.py

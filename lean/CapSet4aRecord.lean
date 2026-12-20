@@ -4,8 +4,8 @@ Copyright (c) 2026 Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648)
 
 Integer comparisons for the trial base 2.2304314751 in a ternary cap-set rate test.
 Lean checks eight layouts, a hole-count identity, comparisons with fixed
-numerical inputs, two scaled inequalities and a range for the tilt numerator.
-Real logarithms and bounds on the rate and packet gain are external inputs.
+numerical inputs, two scaled inequalities, two rational enclosures and a range for the tilt numerator.
+The analytic series argument and the construction-level rate bounds are external.
 See check_inputs.py, verify_4a_record.py --full --controls and paper/Margins.pdf.
 The construction relies on ZeHua Lu, arXiv:2611.30110v2.
 -/
@@ -113,6 +113,46 @@ theorem final_rate_margin_positive :
 
 /-- The tilt numerator lies strictly between 10000 and 20000. -/
 theorem markov_tilt_valid : 10000 < 10471 ∧ 10471 < 20000 := by
+  decide
+
+
+/-- Product of the first k positive odd integers. -/
+def oddProduct : Nat → Nat
+  | 0 => 1
+  | k+1 => oddProduct k * (2*k+1)
+
+/-- Numerator of the k-term sum at u = a/b.
+    The common denominator is b^(2*k) times oddProduct k. -/
+def seriesNumerator (a b : Nat) : Nat → Nat
+  | 0 => 0
+  | k+1 => seriesNumerator a b k * b^2 * (2*k+1) +
+           2 * a^(2*k+1) * b * oddProduct k
+
+/-- Cross-multiply the partial sum and the geometric tail, without division.
+    Real logarithms and validity of the analytic tail estimate are separate. -/
+def gridTest (a b low high : Nat) : Bool :=
+  let n := seriesNumerator a b 75
+  let d := b^150 * oddProduct 75
+  let t := 2 * a^151 * b^2
+  let v := 151 * b^151 * (b^2 - a^2)
+  decide (0 < a ∧ a < b ∧ 0 < d ∧ 0 < v ∧ high = low + 1 ∧
+          low * d ≤ SCALE * n ∧ SCALE * (n * v + t * d) < high * d * v)
+
+set_option maxRecDepth 4096 in
+theorem target_log_grid :
+    gridTest (Z_TARGET_NUM - Z_TARGET_DEN) (Z_TARGET_NUM + Z_TARGET_DEN)
+      LNZ_LO_NUM LNZ_HI_NUM = true := by
+  decide +kernel
+
+set_option maxRecDepth 4096 in
+theorem three_log_grid :
+    gridTest 1 2 1098612288668109691 LN3_HI_NUM = true := by
+  decide +kernel
+
+/-- Exact additive differences avoid the truncation convention of Nat.sub. -/
+theorem both_integer_slacks :
+    LNZ_LO_NUM * THETA_DEN = THETA_NUM * LN3_HI_NUM + 177944911815306562860 ∧
+    L_LO_NUM + G_CERT_NUM = 36 * LNZ_HI_NUM + 104428010 := by
   decide
 
 end CapSet4aRecord
