@@ -57,3 +57,5 @@ Its decomposition uses 187 stars, 400 edges and 23 mixed pairs. The trial has pa
 | [d3lefts, proposal 1122](https://github.com/teorth/optimizationproblems/pull/1122), 2.23043147368 | 0.00000000142 |
 
 These are comparisons with fixed numerical inputs. They establish no priority or current ranking. The failure at 2.2304314752 gives no upper bound for cap sets. Cite [Lu's construction](https://arxiv.org/abs/2611.30110v2) together with the exact revision of this study. The project was prepared with AI assistance under human direction. See the [citation metadata](CITATION.cff).
+
+**Live table note, 21 December 2026.** The current [Tao 4a table](https://github.com/teorth/optimizationproblems/blob/main/constants/4a.md) lists a later starred candidate, Tir2026-4a-v2, at \(> 2.2304323250\). That row is above this study’s trial base \(2.2304314751\). This local note does not re-rank the table and does not treat either starred entry as a refereed world record. Erdős #142 remains open.
