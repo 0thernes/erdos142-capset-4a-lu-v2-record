@@ -1,12 +1,12 @@
 cff-version: 1.2.0
 message: "If you use this verification artifact, please cite ZeHua Lu (arXiv:2611.30110v2) and this verification package."
-title: "A ternary cap-set rate test at 2.2304314751 and its integer margins"
+title: "A ternary cap-set rate test at 2.230432347 and its integer margins"
 authors:
   - family-names: Donahue
     given-names: Alexander Stephen
     orcid: "https://orcid.org/0009-0006-8168-9648"
     affiliation: "Independent Researcher, Spokane, WA, USA"
-version: "1.1.0"
-date-released: 2026-12-20
+version: "2.0.0"
+date-released: 2026-12-22
 license: Apache-2.0
 repository-code: "https://github.com/0thernes/erdos142-capset-4a-lu-v2-record"

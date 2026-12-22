@@ -27,7 +27,7 @@ jobs:
         run: |
           sha256sum --strict -c CHECKSUMS.sha256
           python3 -I -B check_release.py
-      - name: Enumerate 1,108,665 histograms and run the four negative controls
+      - name: Enumerate 222,533 histograms and run the five negative controls
         run: python3 -I -B verify_4a_record.py --full --controls
       - name: Install Lean 4.36.0
         run: |
@@ -40,7 +40,7 @@ jobs:
           lake build
           lake env leanchecker --fresh CapSet4aRecord
           lake env leanchecker --fresh StatementChecks
-      - name: Rebuild from source and audit twelve declarations and their types
+      - name: Rebuild from source and audit thirteen declarations and their types
         run: python3 -I -B check_lean.py
       - name: Compare compiled inputs and test one-unit corruption
         run: python3 -I -B check_inputs.py

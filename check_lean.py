@@ -1,4 +1,4 @@
-"""Rebuild the twelve cap-set comparisons from source using only Lean 4.36.0."""
+"""Rebuild the thirteen cap-set comparisons from source using only Lean 4.36.0."""
 from pathlib import Path
 import argparse
 import os
@@ -11,10 +11,11 @@ MODULE = "CapSet4aRecord"
 TARGETS = (
     "all_eight_layouts_valid",
     "balanced_hole_count_identity",
+    "beats_tir2026_4a_v2",
+    "beats_don2026_4a_v1",
     "beats_d3lefts_pr1122",
     "beats_lu_arxiv_v2",
     "beats_merged_tir2026",
-    "packet_gain_beats_d3lefts",
     "gamma_strictly_below_log3_z",
     "final_rate_margin_positive",
     "markov_tilt_valid",
@@ -108,7 +109,7 @@ def main():
     lines = [line.strip() for line in driver.splitlines() if line.strip()]
     expected = [f"import {MODULE}"] + [f"#print axioms {MODULE}.{n}" for n in TARGETS]
     if lines != expected:
-        raise ValueError("VerifyAxioms.lean must query the twelve named targets in order")
+        raise ValueError("VerifyAxioms.lean must query the thirteen named targets in order")
     # Keep the toolchain pin in the temporary directory for elan. No old oleans are copied.
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         work = Path(tmp)
@@ -132,7 +133,7 @@ def main():
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf8")
         if proc.returncode == 0 or bad not in proc.stdout or "unknown" not in proc.stdout.lower():
             raise RuntimeError("Expected a missing declaration diagnostic\n" + proc.stdout)
-    print("PASS twelve declaration reports and a rejected missing declaration")
+    print("PASS thirteen declaration reports and a rejected missing declaration")
 
 
 if __name__ == "__main__":

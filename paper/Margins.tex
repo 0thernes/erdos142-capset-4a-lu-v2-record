@@ -3,50 +3,62 @@
 \usepackage{amsmath,amssymb,amsthm,booktabs}
 \usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
 \newtheorem{proposition}{Proposition}
-\title{Auditing the integer margins in a ternary cap-set rate test}
+\title{Auditing the integer margins in a ternary cap-set rate test at $2.230432347$}
 \author{Alexander Stephen Donahue\\
 \small Independent Researcher, Spokane, Washington\\
 \small\href{https://orcid.org/0009-0006-8168-9648}{ORCID 0009-0006-8168-9648}}
-\date{20 December 2026 \quad Verification note 1.1 \quad Unrefereed}
+\date{22 December 2026 \quad Verification note 2.0 \quad Unrefereed}
 \begin{document}
 \maketitle
 \begin{abstract}
-For the trial base $z=2.2304314751$ we give a rational certificate for
-two inequalities used in a proposed refinement of a ternary cap-set construction.
-We identify the inputs checked by a Python verifier and the exact integer
-statements verified by Lean. In particular the lower rate margin after
-outward rounding is $104428010\cdot 10^{-18}$. The application
-to cap sets depends on the analytic and combinatorial construction.
+For the trial base $z=2.230432347$ we give a rational certificate for
+two inequalities used in a higher-moment numerical refinement of ZeHua Lu's
+ternary cap-set construction, building on Nakul Tiruviluamala's convex-tangent
+higher-moment framework. We identify the exact rational inputs checked by a
+zero-float Python verifier and the thirteen integer statements verified in
+Lean~4.36.0. After outward rounding of the logarithms, the certified lower
+rate margin is $8770981192\cdot 10^{-18}>0$. The application to cap sets in
+$\mathbb F_3^n$ depends on the external analytic and combinatorial construction.
 \end{abstract}
 \noindent\textbf{MSC 2020.} 11B75, 05D05, 68V15.
+
 \section{Introduction}
 A cap in $\mathbb F_3^n$ has no three distinct collinear points.
-Its extremal growth is a different question from the asymptotics of
-progression-free subsets of integer intervals.
-This note checks the numerical interface to the construction in
-Lu~\cite{lu}. In particular, a comparison of integer literals does not
-establish that a changed set of parameters satisfies every hypothesis
-of that construction.
+Its extremal growth is a separate problem from the asymptotics of
+progression-free subsets of integer intervals (Erd\H{o}s problem~142,
+which remains open).
+This note audits the numerical interface to ZeHua Lu's Theorem~1.1~\cite{lu},
+incorporating the higher-moment convex-tangent refinement introduced in
+\cite{tiruviluamala} at moment order $K=9$ and exact discount depth $n_{\mathrm{cap}}=15$.
+In particular, checking integer inequalities in Lean does not itself
+mechanize the analytic and combinatorial hypotheses of~\cite{lu}.
 
 \section{Preliminaries}
-Let $S=10^{18}$, $z=22304314751/10^{10}$ and
-$\gamma=p/q=200712935147/274877906944$.
-All logarithms are natural. The finite calculation uses the supplied
-table from the original calculation~\cite{sources}, eight balanced layouts and a packet enumeration of width 205.
+Let $S=10^{18}$, $z=2230432347/10^{9}$ and
+$\gamma=p/q=50178258279/2^{36}=50178258279/68719476736$.
+All logarithms are natural. The finite calculation preserves Lu's verbatim
+table~\cite{lu,sources} (187 stars, 400 edges, 23 extra mixed pairs),
+uses eight balanced hole layouts, a Markov tilt $t=26181/25000$, and a packet
+enumeration of width $W=207$ with $K=9$ moments (276 verified positive convex-tangent
+anchors of $P_{8,60}(y)=\sum_{m=0}^{59}y^m/(m+8)$ on the denominator-500 grid),
+exact discount depth $n_{\mathrm{cap}}=15$, and histogram weight cutoff $1/(2\cdot 10^{12})$
+covering $222{,}533$ histograms (covered probability mass $>0.9999999885$).
+
 Let $L$ and $G$ denote quantities for which one has lower bounds
 $L\ge L_0/S$ and $G\ge G_0/S$ with
 \[
- L_0=28877330022092722317,\qquad G_0=1691898533916425.
+ L_0=28877351118834314899,\qquad G_0=1684883248924785.
 \]
-These lower bounds are explicit hypotheses in the mathematical implication
-below. The verifier recomputes a rational lower rate estimate and compares
-its floor to $L_0$. Its full mode also checks the packet bound by
-enumeration. Fast mode takes $G_0$ as input.
+These lower bounds are explicit hypotheses in the numerical implication below.
+The Python verifier \texttt{verify\_4a\_record.py}, audited to contain no
+floating-point literals or calls, recomputes the exact rational lower rate
+estimate and compares its floor to $L_0$. Its full mode independently enumerates
+all $222{,}533$ histograms to certify $G\ge G_0/S$. Fast mode takes $G_0$ as input.
 
 \section{Proof of the numerical implication}
 \begin{proposition}
 Under the stated lower bounds, $\gamma<\log_3 z$ and
-$L+G-36\log z\ge104428010/S>0$.
+$L+G-36\log z\ge 8770981192/S>0$.
 \end{proposition}
 \begin{proof}
 For $1<x\le3$ put $u=(x-1)/(x+1)$ and
@@ -61,15 +73,15 @@ For both arguments the two endpoints have the same floor after
 multiplication by $S$. Substitution into the finite sum gives
 \[
 \begin{array}{rcrcl}
-802195053347839186 &\le& S\log z &<&802195053347839187,\\
+802195444258673846 &\le& S\log z &<&802195444258673847,\\
 1098612288668109691 &\le&S\log 3 &<&1098612288668109692.
 \end{array}
 \]
 Write $a,b$ for the lower and upper integers in the first row and $c$
 for the upper integer in the second. Exact multiplication yields
 \begin{align*}
- aq-pc&=177944911815306562860>0,\\
- L_0+G_0-36b&=104428010>0.
+ aq-pc&=187409090529506588>0,\\
+ L_0+G_0-36b&=8770981192>0.
 \end{align*}
 Since $q>0$ and $\log 3>0$, the first inequality implies
 $p/q<\log z/\log 3$. The second gives the claimed rate margin.
@@ -77,7 +89,7 @@ $p/q<\log z/\log 3$. The second gives the claimed rate margin.
 
 \section{Finite verification in Lean 4}
 Here is a division-free way to check the two enclosures. Write $u=a/b$,
-where $0<a<b$. For $z$ take $(a,b)=(12304314751,32304314751)$ and
+where $0<a<b$. For $z$ take $(a,b)=(1230432347,3230432347)$ and
 for $3$ take $(a,b)=(1,2)$. Set $A_0=0$, $Q_0=1$ and
 \begin{align*}
  Q_{k+1}&=(2k+1)Q_k,\qquad D_k=b^{2k}Q_k,\\
@@ -92,77 +104,74 @@ $\ell,h$, the kernel checks positivity of the denominators and
  \ell D_{75}\le S A_{75}, \qquad
  S(A_{75}V+TD_{75}) < h D_{75}V.
 \]
-These are the two evaluations of \texttt{gridTest}. The third arithmetic
-theorem verifies both displayed slacks by addition. The series identity,
-the real logarithm argument and the interpretation of $L$ and $G$
-remain written steps.
+These are the two evaluations of \texttt{gridTest}. The exact additive
+theorem \texttt{both\_integer\_slacks} verifies both displayed slacks.
+The series identity, real logarithm argument, and the construction-level
+interpretation of $L$ and $G$ remain written external steps.
 
 \section{Statement fidelity}
-With Lean 4.36.0, \texttt{check\_lean.py} builds in a new directory and
-checks twelve dependency reports. The balanced hole-count identity uses
-propositional extensionality and quotient soundness. The other eleven
+With Lean~4.36.0, \texttt{check\_lean.py} builds in a fresh directory and
+checks thirteen dependency reports. The universal balanced hole-count identity
+uses propositional extensionality and quotient soundness. The other twelve
 reports list no axioms. In \texttt{StatementChecks.lean} each named proof
-must inhabit a specified type. Other examples check the defining equations
-on arbitrary natural numbers. Two deliberate changes preserve the entire
-axiom list. One replaces the rate inequality by the proposition
-\texttt{True}. The other relaxes the strict upper endpoint to a weak
-inequality. The statement tests reject each change.
+must inhabit a fixed-literal type, and eight further examples verify the
+defining equations on arbitrary natural numbers. Two deliberate mutations
+(replacing the rate inequality with \texttt{True} and relaxing the strict
+upper endpoint to a weak inequality) preserve all thirteen axiom lists and
+are rejected by the statement checks.
 
 The program \texttt{check\_inputs.py} independently evaluates the two
-series enclosures using rational numbers and compares ten integers with
-the Lean definitions. The rate estimate is shared with the Python verifier.
-A one-unit increase of $L_0$ must be rejected. These checks detect
-inconsistency between implementations. They cannot establish that every
-combinatorial or analytic hypothesis of the construction holds.
+series enclosures using exact rational arithmetic, verifies the ten shared
+integer constants against \texttt{CapSet4aRecord.lean}, and confirms that
+a one-unit perturbation of $L_0$ is rejected.
 
 \section{Reproduction and interpretation}
-Run these commands from the project root with Python 3.12 and the
-pinned Lean toolchain available to elan.
+Run these commands from the project root with Python~3.12+ and Lean~4.36.0:
 \begin{verbatim}
+python3 -I -B check_release.py
 python3 -I -B verify_4a_record.py --full --controls
 python3 -I -B check_lean.py
 python3 -I -B check_inputs.py
 \end{verbatim}
-The full calculation should cover $1{,}108{,}665$ histograms.
-The commands use different sources of evidence.
+The full calculation enumerates $222{,}533$ histograms and runs five negative
+controls (including rejection at the next trial $z=2.230432348$ and an AST
+zero-float audit).
 \begin{center}
 \begin{tabular}{@{}lr@{}}
 \toprule
 Quantity & Expected value\\
 \midrule
-Scaled floor of the computed rate estimate & $28877330022092722317$\\
-Scaled floor of the full calculated margin & $104428028$\\
-Lower margin after outward rounding, in grid units & $104428010$\\
-Lean reports without axioms & $11$ of $12$\\
-Expected proof types and defining equations & $12+8$\\
+Scaled floor of the computed rate estimate $L_0$ & $28877351118834314899$\\
+Certified exact packet lower bound $G_0$ & $1684883248924785$\\
+Scaled floor of the full calculated margin & $8770981223$\\
+Lower margin after outward rounding, in grid units & $8770981192$\\
+Lean reports without axioms & $12$ of $13$\\
+Expected proof types and defining equations & $13+8$\\
 \bottomrule
 \end{tabular}
 \end{center}
-The last two margin values differ by 18 grid units. The full program keeps
-the computed rational packet bound and the intermediate rate estimates.
-The shorter comparison uses the supplied packet lower bound, a lower
-integer rate and an upper integer logarithm. Removing \texttt{--full}
-skips the enumeration and cannot substantiate the packet bound on its own.
 
-To check the compiled modules again, run the following in the \texttt{lean}
-directory. The two statement mutations are tested separately by
-\texttt{check\_lean.py} on temporary copies.
+To recheck the compiled modules directly with the independent kernel checker,
+run inside \texttt{lean/}:
 \begin{verbatim}
 lake build
 lake env leanchecker --fresh CapSet4aRecord
 lake env leanchecker --fresh StatementChecks
 \end{verbatim}
-A nonpositive margin for the next trial $2.2304314752$ rejects that
-trial for the specified calculation. It is not an upper bound for caps.
-The construction-level deduction and the independent applicability of
-the refinements remain subject to review. This AI-assisted verification
-note makes no claim of priority or of a complete Lean proof of the
-growth constant.
+A nonpositive margin for the next trial $2.230432348$ rejects that trial for
+these parameters; it is not an upper bound on cap sets. The construction-level
+deduction and applicability of the higher-moment parameter substitutions remain
+open to independent peer review. This AI-assisted verification note makes no
+claim of peer review or of a complete Lean proof of the cap-set growth constant.
 
 \begin{thebibliography}{9}
 \bibitem{lu} Z. Lu, \emph{A Constructive Lower Bound for the Growth
 Constant of Ternary Cap Sets}, 2026,
 \href{https://arxiv.org/abs/2611.30110v2}{arXiv:2611.30110v2}.
+\bibitem{tiruviluamala} N. Tiruviluamala, \emph{Higher-moment convex-tangent
+refinement for ternary cap sets (Table 4a candidate \texttt{Tir2026-4a-v2})},
+Tao \texttt{optimizationproblems} repository, 2026,
+\href{https://github.com/teorth/optimizationproblems/blob/main/constants/4a.md}{constants/4a.md}.
 \bibitem{sources} A. S. Donahue, \emph{Ternary cap-set rate calculation},
 \href{https://github.com/0thernes/erdos142-capset-4a-lu-v2-record/tree/a20b61c283e2d6ea4ece61b7f72f9f00ebe46764}{original source revision a20b61c}.
 \end{thebibliography}

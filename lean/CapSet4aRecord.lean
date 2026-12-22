@@ -2,22 +2,30 @@
 SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648)
 
-Integer comparisons for the trial base 2.2304314751 in a ternary cap-set rate test.
-Lean checks eight layouts, a hole-count identity, comparisons with fixed
-numerical inputs, two scaled inequalities, two rational enclosures and a range for the tilt numerator.
-The analytic series argument and the construction-level rate bounds are external.
+Integer comparisons for the trial base 2.230432347 in a ternary cap-set rate test (v2.0.0).
+Lean checks eight balanced layouts, a universal hole-count identity, fixed rational
+comparisons (including against [Tir2026-4a-v2] 2.2304323250 and v1.1.0 2.2304314751),
+two scaled inequalities, two rational log enclosures, and a range for the tilt numerator.
+The analytic series argument and construction-level rate bounds are external.
 See check_inputs.py, verify_4a_record.py --full --controls and paper/Margins.pdf.
-The construction relies on ZeHua Lu, arXiv:2611.30110v2.
+The construction relies on ZeHua Lu (arXiv:2611.30110v2) and builds on Nakul Tiruviluamala's
+higher-moment convex-tangent framework ([Tir2026-4a-v2]).
 -/
 
 namespace CapSet4aRecord
 
 def SCALE : Nat := 1000000000000000000  -- 10^18
-def THETA_NUM : Nat := 200712935147
-def THETA_DEN : Nat := 274877906944     -- 2^38
+def THETA_NUM : Nat := 50178258279
+def THETA_DEN : Nat := 68719476736      -- 2^36
 
-def Z_TARGET_NUM : Nat := 22304314751
-def Z_TARGET_DEN : Nat := 10000000000
+def Z_TARGET_NUM : Nat := 2230432347
+def Z_TARGET_DEN : Nat := 1000000000
+
+def Z_TIR_V2_NUM : Nat := 89217293
+def Z_TIR_V2_DEN : Nat := 40000000
+
+def Z_DON_V1_NUM : Nat := 22304314751
+def Z_DON_V1_DEN : Nat := 10000000000
 
 def Z_D3LEFTS_NUM : Nat := 223043147368
 def Z_D3LEFTS_DEN : Nat := 100000000000
@@ -28,12 +36,11 @@ def Z_LU_V2_DEN : Nat := 1000000000
 def Z_TIR_NUM : Nat := 22297163408
 def Z_TIR_DEN : Nat := 10000000000
 
--- Scaled inputs at 10^18. See check_inputs.py and the full packet replay.
-def G_CERT_NUM : Nat := 1691898533916425
-def G_D3LEFTS_NUM : Nat := 1691875711468436
-def L_LO_NUM : Nat := 28877330022092722317
-def LNZ_LO_NUM : Nat := 802195053347839186
-def LNZ_HI_NUM : Nat := 802195053347839187
+-- Scaled inputs at 10^18. See check_inputs.py and the full K_mom=9, n_cap=15 packet replay.
+def G_CERT_NUM : Nat := 1684883248924785
+def L_LO_NUM : Nat := 28877351118834314899
+def LNZ_LO_NUM : Nat := 802195444258673846
+def LNZ_HI_NUM : Nat := 802195444258673847
 def LN3_HI_NUM : Nat := 1098612288668109692
 
 /-- Balanced hole-layout sum check: B blocks of lengths floor((j*(B-1)+i)/B) sum to j*(B-1). -/
@@ -49,10 +56,10 @@ def validLayout (j B : Nat) : Bool :=
   (0 < h) && (h < B) && (1 ≤ m) && (m + 1 ≤ j) && (41 ≤ j) && (5 ≤ B) &&
     (layoutSum j B == j * (B - 1))
 
-/-- All 8 mix-length balanced layouts used in the 2.2304314751* refinement. -/
+/-- All 8 mix-length balanced layouts used in the 2.230432347 refinement. -/
 def layoutPairs : List (Nat × Nat) :=
   [(57, 2319), (85, 2313), (107, 2310), (141, 2307),
-   (182, 2305), (250, 2303), (639, 2301), (4528, 2300)]
+   (182, 2305), (250, 2303), (639, 2301), (3327, 2300)]
 
 theorem all_eight_layouts_valid :
     layoutPairs.all (fun p => validLayout p.1 p.2) = true := by
@@ -80,6 +87,16 @@ theorem balanced_hole_count_identity (B h m : Nat) (h1 : 1 ≤ h) (h2 : h < B) :
     ac_rfl
   rw [t1, t2, ← Nat.mul_add]
 
+/-- Rational comparison with [Tir2026-4a-v2] (89217293/40000000 = 2.2304323250*). -/
+theorem beats_tir2026_4a_v2 :
+    Z_TARGET_NUM * Z_TIR_V2_DEN > Z_TIR_V2_NUM * Z_TARGET_DEN := by
+  decide
+
+/-- Rational comparison with our v1.1.0 release (2.2304314751*). -/
+theorem beats_don2026_4a_v1 :
+    Z_TARGET_NUM * Z_DON_V1_DEN > Z_DON_V1_NUM * Z_TARGET_DEN := by
+  decide
+
 /-- Rational comparison with d3lefts PR #1122 (2.23043147368*). -/
 theorem beats_d3lefts_pr1122 :
     Z_TARGET_NUM * Z_D3LEFTS_DEN > Z_D3LEFTS_NUM * Z_TARGET_DEN := by
@@ -90,14 +107,9 @@ theorem beats_lu_arxiv_v2 :
     Z_TARGET_NUM * Z_LU_V2_DEN > Z_LU_V2_NUM * Z_TARGET_DEN := by
   decide
 
-/-- Rational comparison with merged teorth/optimizationproblems [Tir2026-4a] (2.2297163408*). -/
+/-- Rational comparison with earlier merged [Tir2026-4a] (2.2297163408*). -/
 theorem beats_merged_tir2026 :
     Z_TARGET_NUM * Z_TIR_DEN > Z_TIR_NUM * Z_TARGET_DEN := by
-  decide
-
-/-- Packet input comparison with d3lefts (0.001691898533916425 > 0.001691875711468436). -/
-theorem packet_gain_beats_d3lefts :
-    G_CERT_NUM > G_D3LEFTS_NUM := by
   decide
 
 /-- Integer test for the quotient exponent, given external logarithm enclosures. -/
@@ -106,15 +118,14 @@ theorem gamma_strictly_below_log3_z :
   decide
 
 /-- Exact integer positivity of the final rate inequality margin:
-    L_lo + G_cert - 36 * ln_hi(2.2304314751) > 0 (at 10^18 precision). -/
+    L_lo + G_cert - 36 * ln_hi(2.230432347) > 0 (at 10^18 precision). -/
 theorem final_rate_margin_positive :
     L_LO_NUM + G_CERT_NUM > 36 * LNZ_HI_NUM := by
   decide
 
-/-- The tilt numerator lies strictly between 10000 and 20000. -/
-theorem markov_tilt_valid : 10000 < 10471 ∧ 10471 < 20000 := by
+/-- The tilt numerator lies strictly between 25000 and 50000 (1 < 26181/25000 < 2). -/
+theorem markov_tilt_valid : 25000 < 26181 ∧ 26181 < 50000 := by
   decide
-
 
 /-- Product of the first k positive odd integers. -/
 def oddProduct : Nat → Nat
@@ -151,8 +162,8 @@ theorem three_log_grid :
 
 /-- Exact additive differences avoid the truncation convention of Nat.sub. -/
 theorem both_integer_slacks :
-    LNZ_LO_NUM * THETA_DEN = THETA_NUM * LN3_HI_NUM + 177944911815306562860 ∧
-    L_LO_NUM + G_CERT_NUM = 36 * LNZ_HI_NUM + 104428010 := by
+    LNZ_LO_NUM * THETA_DEN = THETA_NUM * LN3_HI_NUM + 187409090529506588 ∧
+    L_LO_NUM + G_CERT_NUM = 36 * LNZ_HI_NUM + 8770981192 := by
   decide
 
 end CapSet4aRecord
