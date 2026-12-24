@@ -1,0 +1,108 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Var}{\operatorname{Var}}
+\title{A variance-enhanced packet estimate for the ternary cap-set constant}
+\author{Alexander Stephen Donahue\\\small Independent researcher; ORCID 0009-0006-8168-9648}
+\date{24 December 2026 --- working review draft}
+\begin{document}
+\maketitle
+\begin{abstract}\emergencystretch=2em
+We investigate a computational improvement to the lower-bound construction of Lu's second preprint version. An exact candidate is $\Lambda>2.230432363468$, compared with the starred catalogue value $2.2304323250$ at the date of this draft. The candidate uses a strengthened conditional variance estimate, optimized stationary frequencies and balanced hole layouts. The computation gives a positive rational lower margin; the geometric construction and its transfer to actual cap sets depend on the source lemmas identified below. We supply independent finite replays and a written assembly, for critical review, rather than claim an end-to-end formalized or independently accepted record.
+\end{abstract}
+
+\section{Definition and source dependencies}
+Write $r_3(n)$ for the largest cardinality of a subset of $\mathbb F_3^n$ with no nonconstant zero-sum triple. Set $\Lambda=\sup_{n\ge1}r_3(n)^{1/n}$. Products of caps give the usual supermultiplicativity, and for $1<\lambda<\Lambda$ one can obtain $r_3(n)\ge c_\lambda\lambda^n$ for every $n$. The construction we adapt is Lu's arXiv preprint v2~\cite{lu}: the finite binary pivot geometry, retained sparse words, three leaf alphabets, stationary chain layout and common quotient. Our contribution is an improved interior counting estimate and independent exact checks of the finite data and adapters. We distinguish a source-based argument from its Lean-certified components.
+
+\section{A strengthened packet inequality}
+Let $0<x\le1$, $0<\gamma\le1$ and $0<a\le1$, and put $D=1-x$, $D_0=1-a$. The pointwise inequality used in the new packet estimate is
+\begin{align}
+\gamma\log(x/a)+(a/x)^\gamma-1\ \ge\ \gamma^2\bigg[
+  \frac{(D-D_0)^2}{2}
+ +\frac{(D^{3/2}-D_0^{3/2})^2}{3}
+ +\frac{(D^2-D_0^2)^2}{4}\bigg].
+\label{eq:tower}
+\end{align}
+The derivative on either side of $x=a$ is bounded below in magnitude by a finite geometric expansion; integrating the terms through degree two gives, with $u=\min(D,D_0)$ and $v=\max(D,D_0)$,
+\[
+\gamma^2\left(\frac{(v-u)^2}{2}
++\frac{v^3-3vu^2+2u^3}{3}
++\frac{v^4-4vu^3+3u^4}{4}\right).
+\]
+The cubic surplus over the corresponding square in~\eqref{eq:tower} is
+$u^{3/2}(\sqrt{v}-\sqrt{u})^2(2\sqrt{v}+\sqrt{u})/3$; the quartic surplus is $u^2(v-u)^2/2$. Both are nonnegative. Detailed derivative proofs and local Lean lemmas are included in the accompanying variance audit.
+
+For a finite normalized distribution with $D<1$, take $a=(\E (1-D)^{-\gamma})^{-1/\gamma}$. Averaging~\eqref{eq:tower} and using the variance lower bound on centered squared distances gives
+\begin{align}
+\log\E(1-D)^{-\gamma}
+\ge {}&\gamma\E[-\log(1-D)] +\tfrac{\gamma^2}{2}\Var(D)\notag\\
+ &+\tfrac{\gamma^2}{3}\Var(D^{3/2})
+ +\tfrac{\gamma^2}{4}\Var(D^2).
+\label{eq:variance}
+\end{align}
+The nonzero-message score correction uses the necessary ancestor tag tests in Lu's quotient. A product tilt normalizes the independent unadjusted sign factors before applying~\eqref{eq:variance}; adjusted neighboring factors may share coefficients, so we do not treat them as independent. Condition on shared data first, then integrate disjoint private variables. A finite conditional ANOVA identity bounds variance from below by the sum of the two directional projection variances. The ordinary, cubic and quartic terms are evaluated with the corresponding nonnegative two-replica differences, and a separate ordinary variance-of-conditional-mean channel accounts for selected private $D$-row signs.
+
+\section{Retained-record assembly}
+Fix $h$ and $1<\lambda<\min(\Lambda,z)$, with $z$ the trial bound. Choose the number $N$ of chains along multiples clearing the exact stationary quotas and packet and block lengths. The modified hole rule uses positive balanced lengths $m_i$ with $\sum_i m_i=J(B-1)$ and $m_i\le J$. The exact number of hole placements is $P=\sum_i\prod_{j\ne i}m_j$. If the strict one-hole retention rate is $\eta$ and the no-hole event has pointwise rate $p_F$, its generalized mixed factor per hole is
+\[
+\xi=\eta\left(\eta p_F P/J^{B-1}\right)^{1/(B-1)}.
+\]
+Using Lu's geometric word and leaf retention lemmas with the modified fixed parameters, select one cap on each pooled leaf alphabet. Pick one common randomized marked-label code for each possible earlier row history, independent of the current row and leaf values. The pointwise probability bounds, summed over every raw filled record, ensure that a single realization retains $\exp(NhL(\lambda)-o(N))$ records at fixed $h$. Their prescribed counts do not change on retention. The source recovery argument, using the audited mask and auxiliary-label tests, makes the raw coordinate embedding injective.
+
+For the common quotient, bucket the retained records by the entire vector of message dimensions
+\[
+k_j=\max\left(0,\left\lfloor-\log_3\prod_P A'_{jP}\right\rfloor-c_0\right),
+\quad h3^{-c_0}<1/2.
+\]
+The number of buckets is polynomial in $N$ at fixed $h$. Select the bucket with largest weighted sum. For independent common random linear forms the probability of a nonnegative score for any nonzero message is bounded by the source Markov estimate and a union bound. Some choice retains at least half that bucket. The deepest nonzero message rules out a colliding triple by the verified score and ancestor predicates; repeated records establish quotient injectivity. The quotient cap times a cap on the kernel returns to dimension $N(36h+7)$. Here every retained record uses the same forms, not its own individually favorable forms.
+
+For fixed $h,W$, the marginal packet law converges to the multinomial law. Couple sampling with replacement to distinct sampling by redrawing only upon a repeat, with probability at most $W(W-1)/(2N)$. This justifies the expectation of the sum of log returns without assuming adjusted packets are independent. The first three and final levels contribute bounded endpoint losses. With the audited interior return $G$, first let $N\to\infty$ at fixed $h$, then $h\to\infty$, obtaining the source-aligned inequality
+\begin{equation}
+36\log\Lambda\ge L(\lambda)+G+\log(\lambda/z).
+\label{eq:outer}
+\end{equation}
+The previously checked loss estimate $L(\lambda)\ge L(z)+14\log(\lambda/z)$ implies that, if $\Lambda\le z$, then $21\log(\Lambda/z)\ge L(z)+G-36\log z$. A strictly positive certified right-hand side contradicts $\Lambda\le z$. This derives the finite-to-asymptotic interface from the cited construction and exact rate inputs; it is not a claim that Lean already implements that whole derivation.
+
+\section{Exact computation and independent replay}
+All decimal parameters are fixed rationals, not floating-point assumptions.
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Parameter & Value\\
+\midrule
+$x_R,x_H$ & $0.05226272,\ 0.04970677$\\
+$p,u,v,r$ & $0.51047286,\ 0.16779382,\ 0.33515325,\ 1.16058277$\\
+$J,W$ & $3327,\ 207$\\
+$t,\gamma$ & $26181/25000,\ 50178258363/68719476736$\\
+$z$ & $2230432363468/10^{12}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the exact replay all 371 private minimum profiles (11,732 nonzero cells) are independently regenerated with an unpacked row-minimum algorithm. The independent discount-state recurrence checks every 135 histogram cell through depth 15 and all 2,288 scaled moment cells. Three direct histogram tests reproduce the exact convolution accumulators over 86,087 orientation count triples. The full 222,533-histogram computation then yields the following lower floors on scale $10^{18}$:
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Quantity & Integer lower floor\\
+\midrule
+$L(z)$ & $28877351119408753638$\\
+$G$ & $1685139712501266$\\
+$L(z)+G-36\log z$ & $9408928$\\
+Certified log-grid slack & $9408912$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The neighboring trial $2.230432363469$ has a negative lower margin; that failure is not an upper bound on $\Lambda$. A conservative alternative, if the actual margin can only be certified at least $-3\cdot10^{-7}$, is $2.230432330000$; this follows from the exact slack bootstrap proved in the accompanying Lean module and still exceeds the merged starred value.
+
+The physical binary flag replay verifies 2,904 dual-event cases and 259,080 pairs over explicit quotient spaces, including all six retained mixed intersection types on the tested normalized bases. Ten further Lean declarations check the binary block orthogonality, common lower and upper cyclic relations, local mixed readings, row-minimum compression and count width. Their standard axiom audit passed. Earlier source-specific certificates supply the pivot tables and ancestor score gates. The formalization does not replace proof review of the entire retained-word construction, cross-packet conditioning and numerical-to-cap transfer.
+
+\section*{Review status and reproducibility}
+This is a working review draft for a starred candidate relying on Lu v2's cited construction and our audited refinements. It does not claim an unstarred bound, certified catalogue priority, or a completed end-to-end Lean proof. The packet includes the full written source assembly, numerical binding, exact programs, generated inputs and logs, with SHA-256 receipts. Earlier failed attempts are not proof evidence. AI research tools from multiple providers assisted with the derivation, validation, formalization and editing; no independent external human review is claimed. Exact versioned publication and any upstream contribution require the author's review.
+
+\begin{thebibliography}{1}\raggedright
+\bibitem{lu} ZeHua Lu, arXiv:2611.30110v2, \url{https://arxiv.org/abs/2611.30110v2}. The cited version is the one used for the geometric and quotient framework.
+\bibitem{tao} Optimization Constants in Mathematics, constant 4a, \url{https://github.com/teorth/optimizationproblems/blob/main/constants/4a.md}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,16 @@
+{
+  "theta_num": 50178258363,
+  "theta_den": 68719476736,
+  "histograms": 222533,
+  "Gfloor": 1685139712501266,
+  "endpoint_num_1e12": 2230432363468,
+  "Lfloor": 28877351119408753638,
+  "marginfloor": 9408928,
+  "negative_num_1e12": 2230432363469,
+  "negative_marginfloor": -6696558,
+  "lnzlo": 802195451641995721,
+  "lnzhi": 802195451641995722,
+  "ln3hi": 1098612288668109692,
+  "rate_slack": 9408912,
+  "gamma_slack": 415281992665870692460
+}

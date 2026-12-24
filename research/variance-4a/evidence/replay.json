@@ -1,0 +1,22 @@
+{
+  "source_sha256": {
+    "anc/tables.json": "d16da24a2cca4162cc6371b3d47009007a584d21e3bf7f8b7e1f9d9999afee8f",
+    "anc/rates.py": "7035b3a193ce8df27fe4c80c581bc7c73b29c4a77c129305500fcbef34dbd963",
+    "flags.tex": "3d5a767dc5b43f469d50a5db302705094c933a7c4af46c9092926231944cb221",
+    "mixed.tex": "1e795550c9c877bd5e85549e9c6daa13701eb2b456c1cb02825506ffb1999749"
+  },
+  "dual_cases": 2904,
+  "dual_L_extra_bits_not_forced": 1007,
+  "R_pairs": 129540,
+  "L_pairs": 129540,
+  "retained_intersections": {
+    "('R', 1)": 16384,
+    "('R', 16)": 4096,
+    "('R', 18)": 1024,
+    "('L', 18)": 16384,
+    "('L', 64)": 4096,
+    "('L', 69)": 512
+  },
+  "elapsed_s": 1.5,
+  "scope": "full local quotient census per listed normalized basis; not all higher-dimensional physical matrices"
+}

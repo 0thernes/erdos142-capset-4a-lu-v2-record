@@ -1,0 +1,25 @@
+candidate gamma 50178258363/68719476736
+[packet] DONE in 90.750s | histograms=222533
+[packet] scale 1e18 mass, base, extra, total: 999999988521751086 1392831400335472 292308312165793 1685139712501266
+[jensen-only] floor 1e18: 287659809258177
+[private-variance] extra floor 1e18: 2762640216547
+[quartic-private-variance] extra floor 1e18: 202741791482
+[cubic-private-variance] extra floor 1e18: 591258567201
+[orientation-variance] extra floor 1e18: 1091862332385
+base margin floor 216918098587
+{
+  "theta_num": 50178258363,
+  "theta_den": 68719476736,
+  "histograms": 222533,
+  "Gfloor": 1685139712501266,
+  "endpoint_num_1e12": 2230432363468,
+  "Lfloor": 28877351119408753638,
+  "marginfloor": 9408928,
+  "negative_num_1e12": 2230432363469,
+  "negative_marginfloor": -6696558,
+  "lnzlo": 802195451641995721,
+  "lnzhi": 802195451641995722,
+  "ln3hi": 1098612288668109692,
+  "rate_slack": 9408912,
+  "gamma_slack": 415281992665870692460
+}

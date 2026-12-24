@@ -1,0 +1,38 @@
+[
+  {
+    "hist": [
+      75,
+      50,
+      2,
+      80,
+      0
+    ],
+    "direct_orientation_triples": 12393,
+    "moment_accumulators": 42,
+    "variance_accumulators": 3
+  },
+  {
+    "hist": [
+      68,
+      71,
+      5,
+      63,
+      0
+    ],
+    "direct_orientation_triples": 27648,
+    "moment_accumulators": 42,
+    "variance_accumulators": 3
+  },
+  {
+    "hist": [
+      61,
+      90,
+      10,
+      45,
+      1
+    ],
+    "direct_orientation_triples": 46046,
+    "moment_accumulators": 42,
+    "variance_accumulators": 3
+  }
+]

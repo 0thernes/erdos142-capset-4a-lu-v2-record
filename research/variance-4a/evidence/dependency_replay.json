@@ -1,0 +1,10 @@
+{
+  "tag0": 495719,
+  "tag1": 5817,
+  "tag2": 1474,
+  "layouts": 45,
+  "private_variables": 63559,
+  "dependency_variables": 511875,
+  "shared_across_factors": 8765,
+  "negative_control_HB_shared": 1
+}

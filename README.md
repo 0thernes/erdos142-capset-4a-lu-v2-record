@@ -6,6 +6,10 @@
 
 The corrected complete 222,533-histogram calculation at packet width 207, exact discount depth 15, moment order 9 and dyadic exponent 25089125255/34359738368 establishes the exact finite numerical lower margin **3166808 / 10^18 > 0** after outward rounding at the trial base **2.230432074522**. Its conditional application to the ternary cap-set constant relies on [ZeHua Lu, arXiv:2611.30110v2](https://arxiv.org/abs/2611.30110v2), and on the source-aligned substitutions in the construction and analytic transfer. We do not assert a complete Lean proof of that implication, peer review, a settled world record, or a solution to [Erdős problem 142](https://www.erdosproblems.com/142).
 
+## Later source-based review supplement (24 December 2026)
+
+A separate variance-enhanced computational candidate at **2.230432363468** is documented in [the review supplement](research/variance-4a/README.md), with a [three-page review paper](research/variance-4a/4a-review.pdf), independent replays and a written construction/rate interface. This is a starred, source-dependent review candidate, not a change to the corrected v3.0.0 finite release or its erratum, and not an end-to-end Lean theorem or independently accepted record.
+
 ## Reproduce
 
 Use Python 3.12+ and Lean 4.36.0 (no Mathlib), from this directory.

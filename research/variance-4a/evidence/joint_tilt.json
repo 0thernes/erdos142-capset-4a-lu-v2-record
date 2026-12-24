@@ -1,0 +1,18 @@
+{
+  "shared_states": 27,
+  "private_X_per_shared": 6,
+  "private_Y_per_shared": 1458,
+  "joint_products": 236196,
+  "conditional_factorization_matches": true,
+  "unconditional_product_is_not_used": true,
+  "unconditional_product_differs": true,
+  "variance_total_exact_cases": 54,
+  "mixture_X": {
+    "proved_inequality": true,
+    "strict": true
+  },
+  "mixture_Y": {
+    "proved_inequality": true,
+    "strict": true
+  }
+}
