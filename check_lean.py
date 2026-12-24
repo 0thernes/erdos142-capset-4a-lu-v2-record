@@ -1,4 +1,4 @@
-"""Rebuild the thirteen cap-set comparisons from source using only Lean 4.36.0."""
+"""Rebuild the twenty cap-set comparisons from source using only Lean 4.36.0."""
 from pathlib import Path
 import argparse
 import os
@@ -11,7 +11,7 @@ MODULE = "CapSet4aRecord"
 TARGETS = (
     "all_eight_layouts_valid",
     "balanced_hole_count_identity",
-    "beats_tir2026_4a_v2",
+    "below_rejected_tir2026_4a_v2_trial",
     "beats_don2026_4a_v1",
     "beats_d3lefts_pr1122",
     "beats_lu_arxiv_v2",
@@ -25,6 +25,9 @@ TARGETS = (
 )
 
 
+EXTRA_TARGETS = ('MomentTangent.monomial_tangent', 'MomentTangent.weighted_tangent', 'MomentTangent.negative_coefficient_control', 'TripleCrown.unpack_low', 'TripleCrown.corrected_generic', 'TripleCrown.reachable_failure_table', 'TripleCrown.discount_extraction_counterexample')
+
+
 def expected_reports():
     reports = []
     for name in TARGETS:
@@ -32,6 +35,13 @@ def expected_reports():
                   if name == "balanced_hole_count_identity"
                   else "does not depend on any axioms")
         reports.append(f"'{MODULE}.{name}' {suffix}")
+    for name in EXTRA_TARGETS:
+        suffix = ("depends on axioms: [propext, Classical.choice, Quot.sound]"
+                  if name in ("MomentTangent.monomial_tangent", "MomentTangent.weighted_tangent")
+                  else "depends on axioms: [propext, Quot.sound]"
+                  if name in ("TripleCrown.unpack_low", "TripleCrown.corrected_generic")
+                  else "does not depend on any axioms")
+        reports.append(f"'{name}' {suffix}")
     return reports
 
 
@@ -102,21 +112,23 @@ def main():
     if not re.search(r"version 4\.36\.0[ ,]", version):
         raise RuntimeError(version)
     print(version.strip(), flush=True)
-    for src in (folder / (MODULE + ".lean"), folder / "VerifyAxioms.lean", folder / "StatementChecks.lean"):
+    for src in (folder / (MODULE + ".lean"), folder / "VerifyAxioms.lean", folder / "StatementChecks.lean", folder / "MomentTangent.lean", folder / "DiscountErratum.lean"):
         if re.search(r"(?m)^[ \t]*(sorry|admit|axiom|native_decide)\b", src.read_text(encoding="utf8")):
             raise ValueError(f"Forbidden command in {src.name}")
     driver = (folder / "VerifyAxioms.lean").read_text(encoding="utf8")
     lines = [line.strip() for line in driver.splitlines() if line.strip()]
-    expected = [f"import {MODULE}"] + [f"#print axioms {MODULE}.{n}" for n in TARGETS]
+    expected = [f"import {MODULE}", "import MomentTangent", "import DiscountErratum"] + [f"#print axioms {MODULE}.{n}" for n in TARGETS] + [f"#print axioms {n}" for n in EXTRA_TARGETS]
     if lines != expected:
-        raise ValueError("VerifyAxioms.lean must query the thirteen named targets in order")
+        raise ValueError("VerifyAxioms.lean must query the twenty named targets in order")
     # Keep the toolchain pin in the temporary directory for elan. No old oleans are copied.
     with tempfile.TemporaryDirectory(dir=folder) as tmp:
         work = Path(tmp)
-        for name in (MODULE + ".lean", "VerifyAxioms.lean", "StatementChecks.lean", "lean-toolchain"):
+        for name in (MODULE + ".lean", "VerifyAxioms.lean", "StatementChecks.lean", "MomentTangent.lean", "DiscountErratum.lean", "lean-toolchain"):
             (work / name).write_bytes((folder / name).read_bytes())
         env = dict(os.environ, LEAN_PATH=str(work), LEAN_NUM_THREADS="1")
         lean = [args.lean, "-j1", "-DwarningAsError=true"]
+        for module in ("MomentTangent", "DiscountErratum"):
+            subprocess.run([*lean, "-o", module + ".olean", module + ".lean"], check=True, cwd=work, env=env)
         subprocess.run([*lean, "-o", MODULE + ".olean", MODULE + ".lean"],
                        check=True, cwd=work, env=env)
         out = subprocess.check_output([*lean, "VerifyAxioms.lean"],
@@ -133,7 +145,7 @@ def main():
                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, encoding="utf8")
         if proc.returncode == 0 or bad not in proc.stdout or "unknown" not in proc.stdout.lower():
             raise RuntimeError("Expected a missing declaration diagnostic\n" + proc.stdout)
-    print("PASS thirteen declaration reports and a rejected missing declaration")
+    print("PASS twenty declaration reports and a rejected missing declaration")
 
 
 if __name__ == "__main__":

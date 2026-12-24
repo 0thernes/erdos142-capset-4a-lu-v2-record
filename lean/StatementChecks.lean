@@ -1,4 +1,6 @@
 import CapSet4aRecord
+import MomentTangent
+import DiscountErratum
 
 /- The proof terms below must inhabit these types. The expected numerical
    statements use fixed literals, independently of the source definitions. -/
@@ -26,19 +28,19 @@ example : ∀ B h m : Nat, 1 ≤ h → h < B →
     m ^ (B - h - 1) * (m + 1) ^ (h - 1) * ((B - h) * (m + 1) + h * m) :=
   balanced_hole_count_identity
 
-example : 2230432347 * 40000000 > 89217293 * 1000000000 :=
-  beats_tir2026_4a_v2
-example : 2230432347 * 10000000000 > 22304314751 * 1000000000 :=
+example : 1115216037261 * 40000000 < 89217293 * 500000000000 :=
+  below_rejected_tir2026_4a_v2_trial
+example : 1115216037261 * 10000000000 > 22304314751 * 500000000000 :=
   beats_don2026_4a_v1
-example : 2230432347 * 100000000000 > 223043147368 * 1000000000 :=
+example : 1115216037261 * 100000000000 > 223043147368 * 500000000000 :=
   beats_d3lefts_pr1122
-example : 2230432347 * 1000000000 > 2230431461 * 1000000000 :=
+example : 1115216037261 * 1000000000 > 2230431461 * 500000000000 :=
   beats_lu_arxiv_v2
-example : 2230432347 * 10000000000 > 22297163408 * 1000000000 :=
+example : 1115216037261 * 10000000000 > 22297163408 * 500000000000 :=
   beats_merged_tir2026
-example : 802195444258673846 * 68719476736 > 50178258279 * 1098612288668109692 :=
+example : 802195322094907251 * 34359738368 > 25089125255 * 1098612288668109692 :=
   gamma_strictly_below_log3_z
-example : 28877351118834314899 + 1684883248924785 > 36 * 802195444258673847 :=
+example : 28877351109329704298 + 1680486090123582 > 36 * 802195322094907252 :=
   final_rate_margin_positive
 example : 25000 < 26181 ∧ 26181 < 50000 :=
   markov_tilt_valid
@@ -60,11 +62,45 @@ example (a b lower upper : Nat) : gridTest a b lower upper =
        lower * den ≤ 1000000000000000000 * num ∧
        1000000000000000000 * (num * tailDen + tailNum * den) < upper * den * tailDen)) := rfl
 
-example : gridTest 1230432347 3230432347 802195444258673846 802195444258673847 = true :=
+example : gridTest 615216037261 1615216037261 802195322094907251 802195322094907252 = true :=
   target_log_grid
 example : gridTest 1 2 1098612288668109691 1098612288668109692 = true :=
   three_log_grid
-example : 802195444258673846 * 68719476736 =
-    50178258279 * 1098612288668109692 + 187409090529506588 ∧
-    28877351118834314899 + 1684883248924785 = 36 * 802195444258673847 + 8770981192 :=
+example : 802195322094907251 * 34359738368 =
+    25089125255 * 1098612288668109692 + 70138081622918634908 ∧
+    28877351109329704298 + 1680486090123582 = 36 * 802195322094907252 + 3166808 :=
   both_integer_slacks
+
+example (a b c d e f g h i : Nat) (ha : a < 32) (hd : d < 32) (hg : g < 32) :
+    TripleCrown.min3 (TripleCrown.pack a b c % 32) (TripleCrown.pack d e f % 32)
+      (TripleCrown.pack g h i % 32) = TripleCrown.min3 a d g :=
+  TripleCrown.corrected_generic a b c d e f g h i ha hd hg
+
+example : TripleCrown.trueMin TripleCrown.badClauses = 0 ∧
+    TripleCrown.wrongMin TripleCrown.badClauses = 1 ∧
+    TripleCrown.fixedMin TripleCrown.badClauses = 0 :=
+  TripleCrown.discount_extraction_counterexample
+
+example (a b : Int) (ha : 0 ≤ a) (hb : 0 ≤ b) (m : Nat) :
+    0 ≤ a^(m+1) + (m : Int)*b^(m+1) - ((m+1 : Nat) : Int)*a*b^m :=
+  MomentTangent.monomial_tangent a b ha hb m
+
+example (a b : Int) (c : Nat → Int) (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hc : ∀ m, 0 ≤ c m) (d : Nat) :
+    0 ≤ MomentTangent.weightedGap a b c d :=
+  MomentTangent.weighted_tangent a b c ha hb hc d
+
+example : MomentTangent.weightedGap 3 1 (fun m => if m = 1 then -1 else 0) 2 < 0 :=
+  MomentTangent.negative_coefficient_control
+
+example (a b c : Nat) (h : a < 32) : TripleCrown.pack a b c % 32 = a :=
+  TripleCrown.unpack_low a b c h
+
+example :
+    (TripleCrown.cnt TripleCrown.badClauses 0 0, TripleCrown.cnt TripleCrown.badClauses 0 1,
+      TripleCrown.cnt TripleCrown.badClauses 0 2) = (0,2,2) ∧
+    (TripleCrown.cnt TripleCrown.badClauses 1 0, TripleCrown.cnt TripleCrown.badClauses 1 1,
+      TripleCrown.cnt TripleCrown.badClauses 1 2) = (1,1,2) ∧
+    (TripleCrown.cnt TripleCrown.badClauses 2 0, TripleCrown.cnt TripleCrown.badClauses 2 1,
+      TripleCrown.cnt TripleCrown.badClauses 2 2) = (0,2,2) :=
+  TripleCrown.reachable_failure_table

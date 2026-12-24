@@ -14,7 +14,8 @@ REQUIRED = {
     "lean/CapSet4aRecord.lean", "lean/StatementChecks.lean",
     "lean/VerifyAxioms.lean", "lean/lake-manifest.json", "lean/lakefile.toml",
     "lean/lean-toolchain", "paper/Margins.pdf", "paper/Margins.tex",
-    "tables.json", "verify_4a_record.py",
+    "tables.json", "verify_4a_record.py", "test_discount_minimum.py", "ERRATUM.md",
+    "lean/MomentTangent.lean", "lean/DiscountErratum.lean",
 }
 
 

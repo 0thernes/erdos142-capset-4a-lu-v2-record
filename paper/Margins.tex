@@ -1,178 +1,174 @@
 \documentclass[11pt]{article}
-\usepackage[margin=0.95in]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs}
-\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
-\newtheorem{proposition}{Proposition}
-\title{Auditing the integer margins in a ternary cap-set rate test at $2.230432347$}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue]{hyperref}
+\title{A Packed-Minimum Correction in a Ternary Cap-Set Rate Calculation}
 \author{Alexander Stephen Donahue\\
-\small Independent Researcher, Spokane, Washington\\
-\small\href{https://orcid.org/0009-0006-8168-9648}{ORCID 0009-0006-8168-9648}}
-\date{22 December 2026 \quad Verification note 2.0 \quad Unrefereed}
+\small ORCID 0009-0006-8168-9648; AI-assisted research audit}
+\date{24 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-For the trial base $z=2.230432347$ we give a rational certificate for
-two inequalities used in a higher-moment numerical refinement of ZeHua Lu's
-ternary cap-set construction, building on Nakul Tiruviluamala's convex-tangent
-higher-moment framework. We identify the exact rational inputs checked by a
-zero-float Python verifier and the thirteen integer statements verified in
-Lean~4.36.0. After outward rounding of the logarithms, the certified lower
-rate margin is $8770981192\cdot 10^{-18}>0$. The application to cap sets in
-$\mathbb F_3^n$ depends on the external analytic and combinatorial construction.
+We identify an ordering error in the finite packet calculations used in two
+recent numerical refinements of Lu's ternary cap-set construction. The
+minimum of nine failure counts is incorrectly recovered from a packed
+representation. An exact reachable counterexample and full corrected
+replays invalidate the previously reported numerical margins at the two
+trial bases. A subsequent corrected numerical calculation gives a
+positive margin at $2.230432074522$. The application to the cap-set
+growth constant remains dependent on the external construction and the
+parameter-transfer argument. We make no claim of a disproof of either
+proposed asymptotic inequality or of a complete formal proof of a new bound.
 \end{abstract}
-\noindent\textbf{MSC 2020.} 11B75, 05D05, 68V15.
 
-\section{Introduction}
-A cap in $\mathbb F_3^n$ has no three distinct collinear points.
-Its extremal growth is a separate problem from the asymptotics of
-progression-free subsets of integer intervals (Erd\H{o}s problem~142,
-which remains open).
-This note audits the numerical interface to ZeHua Lu's Theorem~1.1~\cite{lu},
-incorporating the higher-moment convex-tangent refinement introduced in
-\cite{tiruviluamala} at moment order $K=9$ and exact discount depth $n_{\mathrm{cap}}=15$.
-In particular, checking integer inequalities in Lean does not itself
-mechanize the analytic and combinatorial hypotheses of~\cite{lu}.
-
-\section{Preliminaries}
-Let $S=10^{18}$, $z=2230432347/10^{9}$ and
-$\gamma=p/q=50178258279/2^{36}=50178258279/68719476736$.
-All logarithms are natural. The finite calculation preserves Lu's verbatim
-table~\cite{lu,sources} (187 stars, 400 edges, 23 extra mixed pairs),
-uses eight balanced hole layouts, a Markov tilt $t=26181/25000$, and a packet
-enumeration of width $W=207$ with $K=9$ moments (276 verified positive convex-tangent
-anchors of $P_{8,60}(y)=\sum_{m=0}^{59}y^m/(m+8)$ on the denominator-500 grid),
-exact discount depth $n_{\mathrm{cap}}=15$, and histogram weight cutoff $1/(2\cdot 10^{12})$
-covering $222{,}533$ histograms (covered probability mass $>0.9999999885$).
-
-Let $L$ and $G$ denote quantities for which one has lower bounds
-$L\ge L_0/S$ and $G\ge G_0/S$ with
+\section{The ordering error}
+In \href{https://arxiv.org/abs/2611.30110v2}{Lu's construction},
+the discount $m$ is the minimum failure count over the nine pairs
+$(r,h')\in\mathbb F_3^2$ of preceding readings.
+The original tuple-based verifier sorts rows internally and
+lexicographically; its first entry is the global minimum.
+The later packed implementation uses
 \[
- L_0=28877351118834314899,\qquad G_0=1684883248924785.
+ P(a,b,c)=a+32b+1024c,\qquad 0\leq a\leq b\leq c<32.
 \]
-These lower bounds are explicit hypotheses in the numerical implication below.
-The Python verifier \texttt{verify\_4a\_record.py}, audited to contain no
-floating-point literals or calls, recomputes the exact rational lower rate
-estimate and compares its floor to $L_0$. Its full mode independently enumerates
-all $222{,}533$ histograms to certify $G\ge G_0/S$. Fast mode takes $G_0$ as input.
+Numerical ordering of $P$ prioritizes $c$, then $b$, then $a$.
+So if $g,h,l$ are the three packed rows in increasing numerical order,
+the extraction $g\bmod32$ need not equal the true minimum
+$\min(g\bmod32,h\bmod32,l\bmod32)$.
+The defect occurs in Donahue's
+\href{https://github.com/0thernes/erdos142-capset-4a-lu-v2-record/tree/0e0e000008a69ad6600d0338ede25cf3ff750f46}{v2.0.0}
+and Tiruviluamala's
+\href{https://github.com/theslyprofessor/opt-certs-2026-12/tree/059163751e408b5b9ebebb0ce750ddda023480d0/C_4a_v3}{pinned December 18 verifier},
+but not in the original Lu tuple-based calculation or
+the earlier Donahue source at \texttt{a20b61c}.
 
-\section{Proof of the numerical implication}
-\begin{proposition}
-Under the stated lower bounds, $\gamma<\log_3 z$ and
-$L+G-36\log z\ge 8770981192/S>0$.
-\end{proposition}
-\begin{proof}
-For $1<x\le3$ put $u=(x-1)/(x+1)$ and
-$P=2\sum_{i=0}^{74}u^{2i+1}/(2i+1)$.
-The power series for the inverse hyperbolic tangent gives
+A reachable witness consists of four tag-2 conditions of the form
+$r=u$ or $h'=v+cr$, with
 \[
- P\le\log x\le P+\frac{2u^{151}}{151(1-u^2)}.
+ (u,v,c)=(1,0,0),(1,0,1),(2,0,0),(2,0,1).
 \]
-All omitted terms are positive, and replacing their denominators by
-151 gives the displayed geometric bound.
-For both arguments the two endpoints have the same floor after
-multiplication by $S$. Substitution into the finite sum gives
-\[
-\begin{array}{rcrcl}
-802195444258673846 &\le& S\log z &<&802195444258673847,\\
-1098612288668109691 &\le&S\log 3 &<&1098612288668109692.
-\end{array}
-\]
-Write $a,b$ for the lower and upper integers in the first row and $c$
-for the upper integer in the second. Exact multiplication yields
-\begin{align*}
- aq-pc&=187409090529506588>0,\\
- L_0+G_0-36b&=8770981192>0.
-\end{align*}
-Since $q>0$ and $\log 3>0$, the first inequality implies
-$p/q<\log z/\log 3$. The second gives the claimed rate margin.
-\end{proof}
-
-\section{Finite verification in Lean 4}
-Here is a division-free way to check the two enclosures. Write $u=a/b$,
-where $0<a<b$. For $z$ take $(a,b)=(1230432347,3230432347)$ and
-for $3$ take $(a,b)=(1,2)$. Set $A_0=0$, $Q_0=1$ and
-\begin{align*}
- Q_{k+1}&=(2k+1)Q_k,\qquad D_k=b^{2k}Q_k,\\
- A_{k+1}&=b^2(2k+1)A_k+2a^{2k+1}bQ_k.
-\end{align*}
-Dividing the second recurrence by $D_{k+1}$ shows that the increment
-of $A_k/D_k$ is $2u^{2k+1}/(2k+1)$. Thus $P=A_{75}/D_{75}$. Put
-$T=2a^{151}b^2$ and $V=151b^{151}(b^2-a^2)$. The geometric remainder
-bound is $T/V$. For each proposed pair of adjacent grid endpoints
-$\ell,h$, the kernel checks positivity of the denominators and
-\[
- \ell D_{75}\le S A_{75}, \qquad
- S(A_{75}V+TD_{75}) < h D_{75}V.
-\]
-These are the two evaluations of \texttt{gridTest}. The exact additive
-theorem \texttt{both\_integer\_slacks} verifies both displayed slacks.
-The series identity, real logarithm argument, and the construction-level
-interpretation of $L$ and $G$ remain written external steps.
-
-\section{Statement fidelity}
-With Lean~4.36.0, \texttt{check\_lean.py} builds in a fresh directory and
-checks thirteen dependency reports. The universal balanced hole-count identity
-uses propositional extensionality and quotient soundness. The other twelve
-reports list no axioms. In \texttt{StatementChecks.lean} each named proof
-must inhabit a fixed-literal type, and eight further examples verify the
-defining equations on arbitrary natural numbers. Two deliberate mutations
-(replacing the rate inequality with \texttt{True} and relaxing the strict
-upper endpoint to a weak inequality) preserve all thirteen axiom lists and
-are rejected by the statement checks.
-
-The program \texttt{check\_inputs.py} independently evaluates the two
-series enclosures using exact rational arithmetic, verifies the ten shared
-integer constants against \texttt{CapSet4aRecord.lean}, and confirms that
-a one-unit perturbation of $L_0$ is rejected.
-
-\section{Reproduction and interpretation}
-Run these commands from the project root with Python~3.12+ and Lean~4.36.0:
+For $r=0$, each condition exempts $h'=0$, and the sorted row is
+$(0,4,4)$. For $r=1$ and $r=2$, exactly two conditions hold for
+every column and the two other conditions exempt distinct columns,
+giving $(1,1,2)$ in each row. The three packed rows are
+$4224,2081,2081$. Sorting their numerical values therefore yields
+an incorrect reported minimum of $1$, although the true minimum is $0$.
+The correct update is
 \begin{verbatim}
-python3 -I -B check_release.py
-python3 -I -B verify_4a_record.py --full --controls
-python3 -I -B check_lean.py
-python3 -I -B check_inputs.py
+bins[min(key & 31, (key >> 15) & 31, (key >> 30) & 31)] += cnt
 \end{verbatim}
-The full calculation enumerates $222{,}533$ histograms and runs five negative
-controls (including rejection at the next trial $z=2.230432348$ and an AST
-zero-float audit).
+The erroneous minimum is never smaller than the true one, so the
+powers of $1-t^{-9m}$ can be overestimated. Conservation of total
+probability alone does not detect this defect.
+
+An independent exact tuple and packed dynamic-programming replay
+agrees on every state and count for one through eight conditions after
+the repair. At three conditions, four of the 34 canonical states
+are assigned to the wrong bin by the old extraction. At eight
+conditions, 1,436 of 6,009 are incorrectly assigned.
+All exact upper-tail counts of the erroneous minimum dominate
+those of the corrected distribution in these replays.
+
+\section{Corrected complete numerical calculations}
+Here $S=10^{18}$. The following are floors of the rationally
+computed rate margin and packet lower estimate, scaled by $S$.
+The preliminary audit changed only the bin update in each verifier; the Donahue replay additionally relaxed the previous asserted $G$ floor while testing that assertion. Version 3.0.0 then pins the repaired endpoint and new exponent.
 \begin{center}
-\begin{tabular}{@{}lr@{}}
+\small
+\begin{tabular}{@{}lrrr@{}}
 \toprule
-Quantity & Expected value\\
+Trial and moments & Histograms & $\lfloor SG\rfloor$ & $\lfloor S\,\mathrm{margin}\rfloor$\\
 \midrule
-Scaled floor of the computed rate estimate $L_0$ & $28877351118834314899$\\
-Certified exact packet lower bound $G_0$ & $1684883248924785$\\
-Scaled floor of the full calculated margin & $8770981223$\\
-Lower margin after outward rounding, in grid units & $8770981192$\\
-Lean reports without axioms & $12$ of $13$\\
-Expected proof types and defining equations & $13+8$\\
+$2.230432347$, original 9 & 222533 & 1684883248924785 & 8770981223\\
+$2.230432347$, repaired 9 & 222533 & 1680486399035998 & $-4388078907564$\\
+$2.230432347$, repaired 11 & 222533 & 1680491206253625 & $-4383271689937$\\
+$2.230432325$, repaired 5 & 155346 & 1680177945945988 & $-4342271724252$\\
 \bottomrule
 \end{tabular}
 \end{center}
+The negative lower estimates at the original parameters mean that
+the respective numerical certificates fail their stated tests.
+They are not upper bounds for cap sets or mathematical disproofs
+of the claimed asymptotic inequalities.
 
-To recheck the compiled modules directly with the independent kernel checker,
-run inside \texttt{lean/}:
-\begin{verbatim}
-lake build
-lake env leanchecker --fresh CapSet4aRecord
-lake env leanchecker --fresh StatementChecks
-\end{verbatim}
-A nonpositive margin for the next trial $2.230432348$ rejects that trial for
-these parameters; it is not an upper bound on cap sets. The construction-level
-deduction and applicability of the higher-moment parameter substitutions remain
-open to independent peer review. This AI-assisted verification note makes no
-claim of peer review or of a complete Lean proof of the cap-set growth constant.
+\section{A repaired numerical candidate}
+Keeping the corrected nine-moment calculation, packet width $207$,
+and cap of $15$ tagged conditions, choose the dyadic quotient
+exponent $\gamma=25089125255/34359738368$. A fresh complete packet
+calculation gives
+\[
+ SG\geq1680486090123582.
+\]
+At $z=2.230432074522$, exact rational rate calculation gives
+$SL\geq28877351109329704298$. Separate outward logarithm
+enclosures give
+\[
+ 802195322094907251\leq S\log z<802195322094907252.
+\]
+Consequently, conditional on the computed expressions being the
+construction's valid lower estimates,
+\[
+ S(L+G-36\log z)\geq3166808>0.
+\]
+The next decimal-grid trial $2.230432074523$ fails the
+same lower-margin test. The repaired trial exceeds the earlier
+merged Donahue starred value $2.2304314751$ by $0.000000599422$.
 
-\begin{thebibliography}{9}
-\bibitem{lu} Z. Lu, \emph{A Constructive Lower Bound for the Growth
-Constant of Ternary Cap Sets}, 2026,
-\href{https://arxiv.org/abs/2611.30110v2}{arXiv:2611.30110v2}.
-\bibitem{tiruviluamala} N. Tiruviluamala, \emph{Higher-moment convex-tangent
-refinement for ternary cap sets (Table 4a candidate \texttt{Tir2026-4a-v2})},
-Tao \texttt{optimizationproblems} repository, 2026,
-\href{https://github.com/teorth/optimizationproblems/blob/main/constants/4a.md}{constants/4a.md}.
-\bibitem{sources} A. S. Donahue, \emph{Ternary cap-set rate calculation},
-\href{https://github.com/0thernes/erdos142-capset-4a-lu-v2-record/tree/a20b61c283e2d6ea4ece61b7f72f9f00ebe46764}{original source revision a20b61c}.
-\end{thebibliography}
+Lean 4.36.0 checks the two finite series enclosures, the positive
+quotient-exponent and rate slacks, rational comparisons, and a
+negative control in \texttt{CapSet4aRecord.lean}: exact finite comparisons, with twelve of thirteen declarations axiom-free (the balanced count identity uses standard axioms). In \texttt{MomentTangent.lean}, the homogeneous tangent gap
+\[
+ x^{m+1}+m y^{m+1}-(m+1)xy^m\geq0
+\]
+is proved for all nonnegative integer $x,y$ and $m\geq0$,
+by the recurrence in which the next gap equals $x$ times the old
+gap plus $(m+1)y^m(x-y)^2$. Multiplying by nonnegative coefficient
+weights and summing yields a universal check on polynomial tangent
+gaps. The negative-weight control establishes the necessity of the
+sign restriction for that general assertion.
+Neither module proves Lu's real-analytic and combinatorial
+cap-set construction.
+
+
+\section{Parameter-transfer checkpoints}
+The external construction uses distinct tagged charges at a fixed
+finite prefix of positions. Increasing the cap from 14 to 15
+retains the necessary inequality that the actual reading fails
+at least the global minimum of the retained conditions. The
+packet-width change from 205 to 207 remains a fixed positive width;
+the grouping and limiting arguments take the number of chains
+along suitable multiples.
+
+For the balanced layouts, let $B$ be the number of blocks,
+with lengths $m_i\geq1$ summing to $j(B-1)$. The exact number of
+placements with one hole-free block is
+\[
+ W(j,B)=\sum_{i=1}^B\prod_{k\ne i}m_k.
+\]
+This substitutes for the coarser product bound in Lu's mixed-word
+count. The homogeneous mixed factor has a loss exponent at most
+$3+4/(B-1)\leq4$ for all the new layouts, since $B\geq5$.
+Here loss means $f(\lambda)\geq(\lambda/z)^a f(z)$ for $\lambda\leq z$.
+Using Lu's projective bound and his joined-component expression,
+the ordinary-leaf loss is at most $4/182$, the intermediate marked
+expression at most $4/250+4/639$, and the inner marked factor at
+most $1+4/107$. Thus the final marked-leaf loss is below $2$
+and the special-leaf loss is at most $4/57+4/37<1$.
+The five leaves cost at most ten in the loss exponent, and the
+mixed row term at most four. These checks preserve the numerical
+$14$-loss envelope of Lu's bootstrap argument for the modified
+layout widths; they are not a verification of the whole cap
+construction. A source-aligned independent review must still
+establish the retention, compatibility and limiting arguments.
+
+\section{Reproducibility and scope}
+The accompanying verification package includes the corrected source,
+a minimal counterexample, independent tuple and packed
+replays, exact log-enclosure calculations, the negative and positive
+margins, and Lean proof modules. The older version remains in the Git history. A fresh
+independent external verification of the source-aligned parameter
+substitutions, construction and numerical implications is necessary
+before submission to Table 4a as a new bound. This note is unrefereed
+and is not an assertion of priority or of a solution to Erd\H{o}s
+problem 142.
 \end{document}

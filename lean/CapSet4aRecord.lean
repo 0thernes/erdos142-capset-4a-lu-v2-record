@@ -2,7 +2,7 @@
 SPDX-License-Identifier: Apache-2.0
 Copyright (c) 2026 Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648)
 
-Integer comparisons for the trial base 2.230432347 in a ternary cap-set rate test (v2.0.0).
+Integer comparisons for the trial base 2.230432074522 in a ternary cap-set rate test (v3.0.0).
 Lean checks eight balanced layouts, a universal hole-count identity, fixed rational
 comparisons (including against [Tir2026-4a-v2] 2.2304323250 and v1.1.0 2.2304314751),
 two scaled inequalities, two rational log enclosures, and a range for the tilt numerator.
@@ -15,11 +15,11 @@ higher-moment convex-tangent framework ([Tir2026-4a-v2]).
 namespace CapSet4aRecord
 
 def SCALE : Nat := 1000000000000000000  -- 10^18
-def THETA_NUM : Nat := 50178258279
-def THETA_DEN : Nat := 68719476736      -- 2^36
+def THETA_NUM : Nat := 25089125255
+def THETA_DEN : Nat := 34359738368      -- 2^35
 
-def Z_TARGET_NUM : Nat := 2230432347
-def Z_TARGET_DEN : Nat := 1000000000
+def Z_TARGET_NUM : Nat := 1115216037261
+def Z_TARGET_DEN : Nat := 500000000000
 
 def Z_TIR_V2_NUM : Nat := 89217293
 def Z_TIR_V2_DEN : Nat := 40000000
@@ -37,10 +37,10 @@ def Z_TIR_NUM : Nat := 22297163408
 def Z_TIR_DEN : Nat := 10000000000
 
 -- Scaled inputs at 10^18. See check_inputs.py and the full K_mom=9, n_cap=15 packet replay.
-def G_CERT_NUM : Nat := 1684883248924785
-def L_LO_NUM : Nat := 28877351118834314899
-def LNZ_LO_NUM : Nat := 802195444258673846
-def LNZ_HI_NUM : Nat := 802195444258673847
+def G_CERT_NUM : Nat := 1680486090123582
+def L_LO_NUM : Nat := 28877351109329704298
+def LNZ_LO_NUM : Nat := 802195322094907251
+def LNZ_HI_NUM : Nat := 802195322094907252
 def LN3_HI_NUM : Nat := 1098612288668109692
 
 /-- Balanced hole-layout sum check: B blocks of lengths floor((j*(B-1)+i)/B) sum to j*(B-1). -/
@@ -56,7 +56,7 @@ def validLayout (j B : Nat) : Bool :=
   (0 < h) && (h < B) && (1 ≤ m) && (m + 1 ≤ j) && (41 ≤ j) && (5 ≤ B) &&
     (layoutSum j B == j * (B - 1))
 
-/-- All 8 mix-length balanced layouts used in the 2.230432347 refinement. -/
+/-- All 8 mix-length balanced layouts used in the 2.230432074522 refinement. -/
 def layoutPairs : List (Nat × Nat) :=
   [(57, 2319), (85, 2313), (107, 2310), (141, 2307),
    (182, 2305), (250, 2303), (639, 2301), (3327, 2300)]
@@ -87,9 +87,9 @@ theorem balanced_hole_count_identity (B h m : Nat) (h1 : 1 ≤ h) (h2 : h < B) :
     ac_rfl
   rw [t1, t2, ← Nat.mul_add]
 
-/-- Rational comparison with [Tir2026-4a-v2] (89217293/40000000 = 2.2304323250*). -/
-theorem beats_tir2026_4a_v2 :
-    Z_TARGET_NUM * Z_TIR_V2_DEN > Z_TIR_V2_NUM * Z_TARGET_DEN := by
+/-- Comparison with the unsupported [Tir2026-4a-v2] numerical trial (89217293/40000000 = 2.2304323250*). -/
+theorem below_rejected_tir2026_4a_v2_trial :
+    Z_TARGET_NUM * Z_TIR_V2_DEN < Z_TIR_V2_NUM * Z_TARGET_DEN := by
   decide
 
 /-- Rational comparison with our v1.1.0 release (2.2304314751*). -/
@@ -118,7 +118,7 @@ theorem gamma_strictly_below_log3_z :
   decide
 
 /-- Exact integer positivity of the final rate inequality margin:
-    L_lo + G_cert - 36 * ln_hi(2.230432347) > 0 (at 10^18 precision). -/
+    L_lo + G_cert - 36 * ln_hi(2.230432074522) > 0 (at 10^18 precision). -/
 theorem final_rate_margin_positive :
     L_LO_NUM + G_CERT_NUM > 36 * LNZ_HI_NUM := by
   decide
@@ -162,8 +162,8 @@ theorem three_log_grid :
 
 /-- Exact additive differences avoid the truncation convention of Nat.sub. -/
 theorem both_integer_slacks :
-    LNZ_LO_NUM * THETA_DEN = THETA_NUM * LN3_HI_NUM + 187409090529506588 ∧
-    L_LO_NUM + G_CERT_NUM = 36 * LNZ_HI_NUM + 8770981192 := by
+    LNZ_LO_NUM * THETA_DEN = THETA_NUM * LN3_HI_NUM + 70138081622918634908 ∧
+    L_LO_NUM + G_CERT_NUM = 36 * LNZ_HI_NUM + 3166808 := by
   decide
 
 end CapSet4aRecord

@@ -1,8 +1,10 @@
 import CapSet4aRecord
+import MomentTangent
+import DiscountErratum
 
 #print axioms CapSet4aRecord.all_eight_layouts_valid
 #print axioms CapSet4aRecord.balanced_hole_count_identity
-#print axioms CapSet4aRecord.beats_tir2026_4a_v2
+#print axioms CapSet4aRecord.below_rejected_tir2026_4a_v2_trial
 #print axioms CapSet4aRecord.beats_don2026_4a_v1
 #print axioms CapSet4aRecord.beats_d3lefts_pr1122
 #print axioms CapSet4aRecord.beats_lu_arxiv_v2
@@ -13,3 +15,10 @@ import CapSet4aRecord
 #print axioms CapSet4aRecord.target_log_grid
 #print axioms CapSet4aRecord.three_log_grid
 #print axioms CapSet4aRecord.both_integer_slacks
+#print axioms MomentTangent.monomial_tangent
+#print axioms MomentTangent.weighted_tangent
+#print axioms MomentTangent.negative_coefficient_control
+#print axioms TripleCrown.unpack_low
+#print axioms TripleCrown.corrected_generic
+#print axioms TripleCrown.reachable_failure_table
+#print axioms TripleCrown.discount_extraction_counterexample

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Exact AST-zero-float finite rate test at the trial base 2.230432347 for ternary cap sets (v2.0.0).
+Exact AST-zero-float finite rate test at the trial base 2.230432074522 for ternary cap sets (v3.0.0; corrected packed minimum).
 
-Strictly inside ZeHua Lu's Theorem 1.1 (arXiv:2611.30110v2), preserving Lu's verbatim
+Numerical refinement of ZeHua Lu's Theorem 1.1 (arXiv:2611.30110v2), preserving Lu's verbatim
 tables.json (SHA-256 d16da24a2cca4162cc6371b3d47009007a584d21e3bf7f8b7e1f9d9999afee8f),
 187 stars (400 edges), 2 adjacent layers (tot = 95437/65536), and 23 extra mixed pairs,
-with assumption-preserving numerical upgrades (building on ZeHua Lu's construction and
+with proposed numerical upgrades (building on ZeHua Lu's construction and
 Nakul Tiruviluamala's higher-moment convex-tangent framework [Tir2026-4a-v2]):
   1. 9th-moment convex-tangent lower bound on E_*[-log(1 - D)]:
        -log(1 - D) >= sum_{k=1}^7 D^k/k + alpha(y0)*D^8 + beta(y0)*D^9
@@ -15,16 +15,21 @@ Nakul Tiruviluamala's higher-moment convex-tangent framework [Tir2026-4a-v2]):
      at packet width W = 207, J = 3327, Markov tilt t = 26181/25000, and tighter
      histogram cutoff wt_cut = 1 / (2 * 10^12) covering 222,533 histograms (mass > 0.9999999885).
   3. Certified dyadic quotient exponent:
-       gamma = 50178258279 / 2^36 < log_3(2.230432347).
+       gamma = 25089125255 / 2^35 < log_3(2.230432074522).
   4. Exact balanced-hole layout counts W(j, B) for all 8 mix lengths
      (57,2319), (85,2313), (107,2310), (141,2307), (182,2305), (250,2303), (639,2301), (3327,2300)
      plus locally optimized positive mix widths on the 23 extra mixed pairs.
+
+The v2.0.0 packed-row extraction incorrectly used the first numerically
+sorted row's minimum. v3.0.0 takes the minimum across all nine readings.
+The numerical rate implication still depends on Lu's construction and
+the parameter-transfer argument. See ERRATUM.md.
 
 Pure Python stdlib only, zero float literals, zero float() calls.
 Usage:
   python3 verify_4a_record.py                  # Fast check (~1s): tables/shapes/tags/rates using supplied G
   python3 verify_4a_record.py --full           # Full check (~45s): recomputes all 222,533 exact packet histograms
-  python3 verify_4a_record.py --controls       # Fast check + 5 adversarial negative controls + AST audit
+  python3 verify_4a_record.py --controls       # Fast check + 6 adversarial negative controls + AST audit
   python3 verify_4a_record.py --full --controls
 
 Author: Alexander Stephen Donahue (ORCID: 0009-0006-8168-9648)
@@ -53,11 +58,11 @@ ROOT = Path(__file__).resolve().parent
 TABLES_PATH = ROOT / "tables.json"
 TABLES_SHA256 = "d16da24a2cca4162cc6371b3d47009007a584d21e3bf7f8b7e1f9d9999afee8f"
 
-TARGET_Z_STR = "2.230432347"
-TARGET_Z = F(2230432347, 1000000000)
+TARGET_Z_STR = "2.230432074522"
+TARGET_Z = F(2230432074522, 1000000000000)
 
 # Certified exact packet lower bound from full 222,533-histogram K_mom=9, n_cap=15 exact integer run
-CERTIFIED_G_NUM = 1684883248924785
+CERTIFIED_G_NUM = 1680486090123582
 CERTIFIED_G_DEN = 10 ** 18
 CERTIFIED_G = F(CERTIFIED_G_NUM, CERTIFIED_G_DEN)
 EXPECTED_HISTOGRAMS = 222533
@@ -78,7 +83,7 @@ v = F(33515325, 100000000)
 r = F(116058277, 100000000)
 J_Z = 3327
 z_h = F(1, J_Z)
-theta = F(50178258279, 68719476736)  # 50178258279 / 2^36 < log_3(2.230432347)
+theta = F(25089125255, 34359738368)  # 25089125255 / 2^35 < log_3(2.230432074522)
 t_tilt = F(26181, 25000)
 
 d_p = (1 - z_h) / (1 + r)
@@ -188,6 +193,12 @@ def build_tangents(k_mom, grid, max_i, deg):
     return contours
 
 
+def packed_minimum(key):
+    # Pack rows by numeric value (high entry first); the first packed row
+    # need not contain the global minimum. Extract all three low entries.
+    return min(key & 31, (key >> 15) & 31, (key >> 30) & 31)
+
+
 @cache
 def step_packed_row(rk):
     a0 = rk & 31
@@ -252,7 +263,7 @@ def compute_discounts():
         m = f
         bins = [0] * (n + 1)
         for key, cnt in m.items():
-            bins[key & 31] += cnt
+            bins[packed_minimum(key)] += cnt
         den_n = den ** n
         if sum(bins) != den_n:
             raise ValueError("Discounts conservation check failed")
@@ -864,15 +875,15 @@ def verify_rates(z_target, G_cert, theta_override=None, expected_sha=TABLES_SHA2
 
 
 def run_controls(G_cert):
-    print("[controls] Running 5 adversarial negative controls + AST zero-float check...")
+    print("[controls] Running 6 adversarial negative controls + AST zero-float check...")
     check_ast_zero_float()
     print("  [PASS] Control 0: AST zero-float audit passed (0 float literals, 0 float() calls)")
 
-    # Control 1: Next trial z = 2.230432348 MUST yield negative margin
-    _, m_fail, _ = verify_rates(F(2230432348, 1000000000), G_cert)
+    # Control 1: Next trial z = 2.230432074523 MUST yield negative margin
+    _, m_fail, _ = verify_rates(F(2230432074523, 1000000000000), G_cert)
     if not (m_fail < 0):
-        raise RuntimeError(f"Control 1 failed: z=2.230432348 gave non-negative margin {m_fail}")
-    print(f"  [PASS] Control 1: z=2.230432348 rejected (margin={fmt_rat(m_fail, 12)})")
+        raise RuntimeError(f"Control 1 failed: z=2.230432074523 gave non-negative margin {m_fail}")
+    print(f"  [PASS] Control 1: z=2.230432074523 rejected (margin={fmt_rat(m_fail, 12)})")
 
     # Control 2: Invalid theta >= log_3(z) MUST raise ValueError
     try:
@@ -912,11 +923,18 @@ def run_controls(G_cert):
             raise
         print("  [PASS] Control 5: invalid tangent anchor (alpha <= 0) rejected")
 
+    # Control 6: reachable four-tag table has global minimum zero, yet the
+    # obsolete first-packed-row extraction returns one.
+    witness = 4535553656865
+    if packed_minimum(witness) != 0 or (witness & 31) != 1:
+        raise RuntimeError("Control 6 failed: packed-row minimum regression")
+    print("  [PASS] Control 6: global minimum recovered on reachable counterexample")
+
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--full", action="store_true", help="Recompute all 222,533 exact packet histograms (~44s)")
-    ap.add_argument("--controls", action="store_true", help="Run 5 adversarial negative controls + AST audit")
+    ap.add_argument("--controls", action="store_true", help="Run 6 adversarial negative controls + AST audit")
     args = ap.parse_args()
 
     check_ast_zero_float()
@@ -936,7 +954,7 @@ def main():
     print(f"       L_val  = {fmt_rat(L_val, 18)}")
     print(f"       G_val  = {fmt_rat(G_val, 18)} (histograms recomputed={n_hist if n_hist is not None else 0})")
     print(f"       margin = +{fmt_rat(margin, 15)} > 0")
-    print(f"       beats Tir2026-4a-v2 (2.2304323250)  by +{fmt_rat(TARGET_Z - F(89217293, 40000000), 10)}")
+    print(f"       is below the earlier unsupported numerical trial Tir2026-4a-v2 by {fmt_rat(F(89217293, 40000000) - TARGET_Z, 12)}")
     print(f"       beats Don2026-4a v1 (2.2304314751)  by +{fmt_rat(TARGET_Z - F(22304314751, 10000000000), 10)}")
     print(f"       beats d3lefts #1122 (2.23043147368) by +{fmt_rat(TARGET_Z - F(223043147368, 100000000000), 11)}")
     print(f"       beats Lu v2 (2.230431461)           by +{fmt_rat(TARGET_Z - F(2230431461, 1000000000), 10)}")
